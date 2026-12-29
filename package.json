@@ -1,6 +1,6 @@
 {
   "name": "rs7-shared-native",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Shared package for the rs7 native apps (Expo / React Native)",
   "private": true,
   "exports": {
@@ -22,6 +22,9 @@
     "./MyScreenScroll": "./src/components/MyScreenScroll.tsx",
     "./MyUpdateBanner": "./src/components/MyUpdateBanner.tsx",
     "./db_start": "./src/tables/db_start.ts",
+    "./db_attach": "./src/tables/db_attach.ts",
+    "./db_detach": "./src/tables/db_detach.ts",
+    "./db_isAttached": "./src/tables/db_isAttached.ts",
     "./structures": "./src/tables/structures.ts",
     "./write_logging": "./src/tables/tableGeneric/write_logging.ts",
     "./fetchFiltered": "./src/tables/tableGeneric/table_pages/fetchFiltered.ts",

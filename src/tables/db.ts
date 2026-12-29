@@ -16,6 +16,7 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, from rs7-shared's db.ts
+//    2026-12-30 — attachedAliases, for db_attach, db_detach and db_isAttached
 //==============================================================================================
 
 import { buildSql_Readable } from './tableGeneric/buildSql_Readable'
@@ -49,6 +50,12 @@ type DbState = {
   isTestBuild: boolean
 }
 let dbState: DbState | null = null
+
+//
+//  The names of the attached files, in lower case because SQLite ignores case in them. Changed
+//  by db_attach and db_detach only
+//
+export const attachedAliases = new Set<string>()
 
 const sqlHandler = { query: runQuery }
 

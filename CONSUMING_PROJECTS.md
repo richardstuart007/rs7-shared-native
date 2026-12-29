@@ -47,6 +47,7 @@ It is native code, so the app needs a new Android build after adding it.
 | `rs7-shared-native/appVersion` | `appVersion`, `latestReleaseVersion`, `isNewerVersion` |
 | `rs7-shared-native/constants` | every constant below, types `AppFonts`, `MyButtonSize` |
 | `rs7-shared-native/db_start` | `db_start` (needs `expo-sqlite`) |
+| `rs7-shared-native/db_attach`, `/db_detach`, `/db_isAttached` | the function of that name |
 | `rs7-shared-native/table_fetch`, `/table_write`, `/table_update`, `/table_upsert`, `/table_delete`, `/table_count`, `/table_check`, `/table_query` | the function of that name |
 | `rs7-shared-native/fetchFiltered`, `/fetchTotalRows` | the function of that name |
 | `rs7-shared-native/write_logging` | `write_logging` |
@@ -319,6 +320,35 @@ Options, as in rs7-shared:
 | `level` | only recorded in the log |
 | `isupdate` | only recorded in the log |
 | `skipCache` | nothing: there is no cache |
+
+### Attaching another SQLite file: db_attach, db_detach
+
+For a ready-made SQLite file the app has downloaded. Attach it to the open database and the table
+functions can read its tables, logged as usual.
+
+```ts
+const result = await db_attach({ path: file.uri, alias: 'snapshot', caller: 'snapshotStore' })
+```
+
+- `db_attach({ path, alias, caller })`: `path` is a `file://` URI or a plain path; `alias` has letters,
+  digits and `_` only. Returns `ok: false` if `db_start` hasn't run, the alias is already attached, or
+  the file is missing, has no tables or isn't a SQLite database
+- `db_detach({ alias, caller })`: `ok: true` also when the alias isn't attached
+- `db_isAttached(alias): boolean`: doesn't know about an `ATTACH` run through `table_query`
+
+The first two return a `TableResult<null>` and never throw.
+
+- **Table names:** SQLite looks in the app's own database first, then in the attached files in the order
+  they were attached. So queries need no change, but if both have a table of the same name, the app's
+  own is used. In `table_query`, `snapshot.tpl_players` names the attached one.
+- **Attach at every start**, after `db_start`: an attachment ends when the app closes.
+- **Detach before replacing the file**, then attach the new one. If `db_detach` returns `ok: false`
+  (a query is still reading the file), don't replace it.
+- **Don't attach or detach inside a transaction.** SQLite refuses to detach a file that the
+  transaction has read ("database is locked").
+- **The file is not read only.** Writing to a table that only the attached file has changes that file.
+- **A missing file:** SQLite creates an empty one at that path, which stays there after the failure. So
+  don't take "the file exists" to mean "it was downloaded".
 
 ### Where results differ from Postgres
 
