@@ -26,6 +26,38 @@
 //
 //    ListRow_dftBackgroundColor — butter yellow: the row (its text is black)
 //
+//    MyButton_dftBackgroundColor — blue: the button
+//    MyButton_minHeight          — its height, unless large text needs more
+//
+//    MyConfirmDialog_warningColor   — red: the line under the title
+//    MyConfirmDialog_yesButtonColor — red: the "Yes" button
+//
+//    MyInput_dftBorderColor — blue: the outline
+//    MyInput_height         — its height
+//
+//    MyPagination_activeColor — blue: the current page
+//    MyPagination_cellSize    — width and height of a page number or arrow; the most that fits,
+//                               9 across, on a small phone
+//
+//    MyPaginationFooter_dftBackgroundColor — pale yellow: the footer
+//
+//    MyPopup_dftBackgroundColor — white: the panel
+//    MyPopup_overlayColor       — see-through black over the screen behind it
+//    MyPopup_closeButtonSize    — tap area of the close button
+//
+//    MyTab_dftActiveColor    — blue: the selected tab
+//    MyTab_inactiveTextColor — grey: the text of the others
+//    MyTab_minHeight         — its height, unless large text needs more
+//
+//    OwnerTableLogging_filterDebounceMs     — wait after the last change to a filter before
+//                                             the log is read again
+//    OwnerTableLogging_msgTruncateLen       — a longer message is cut in the list
+//    OwnerTableLogging_rowsOptions          — the rows-per-page choices
+//    OwnerTableLogging_rowsPerPage          — rows per page to start with
+//    OwnerTableLogging_popupBackgroundColor — pink: the popup with the full entry
+//    OwnerTableLogging_selectedRowColor     — light blue: the row whose popup is open
+//    OwnerTableLogging_truncateButtonColor  — red: the Truncate Logging button
+//
 //    ScreenScroll_padding — space around the screen's content
 //    ScreenScroll_dftGap  — space between items
 //
@@ -71,6 +103,60 @@ export const ListBox_headingDftColor = '#166534'
 //  ListRow
 //
 export const ListRow_dftBackgroundColor = '#FFF4CC'
+
+//
+//  MyButton
+//
+export const MyButton_dftBackgroundColor = '#3b82f6'
+export const MyButton_minHeight = 36
+
+//
+//  MyConfirmDialog
+//
+export const MyConfirmDialog_warningColor = '#dc2626'
+export const MyConfirmDialog_yesButtonColor = '#ef4444'
+
+//
+//  MyInput
+//
+export const MyInput_dftBorderColor = '#3b82f6'
+export const MyInput_height = 36
+
+//
+//  MyPagination
+//
+export const MyPagination_activeColor = '#2563eb'
+export const MyPagination_cellSize = 32
+
+//
+//  MyPaginationFooter
+//
+export const MyPaginationFooter_dftBackgroundColor = '#fef9c3'
+
+//
+//  MyPopup
+//
+export const MyPopup_dftBackgroundColor = '#ffffff'
+export const MyPopup_overlayColor = 'rgba(0, 0, 0, 0.4)'
+export const MyPopup_closeButtonSize = 44
+
+//
+//  MyTab
+//
+export const MyTab_dftActiveColor = '#2563eb'
+export const MyTab_inactiveTextColor = '#4b5563'
+export const MyTab_minHeight = 36
+
+//
+//  OwnerTableLogging
+//
+export const OwnerTableLogging_filterDebounceMs = 2000
+export const OwnerTableLogging_msgTruncateLen = 200
+export const OwnerTableLogging_rowsOptions = [10, 20, 40, 100] as const
+export const OwnerTableLogging_rowsPerPage = 40
+export const OwnerTableLogging_popupBackgroundColor = '#fce7f3'
+export const OwnerTableLogging_selectedRowColor = '#dbeafe'
+export const OwnerTableLogging_truncateButtonColor = '#ef4444'
 
 //
 //  ScreenScroll

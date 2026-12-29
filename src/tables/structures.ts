@@ -9,6 +9,7 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, copied from rs7-shared
+//    2026-12-30 — new type Filter, for fetchFiltered and fetchTotalRows
 //==============================================================================================
 
 //
@@ -54,6 +55,15 @@ export type WriteColumnValuePair = {
 export type TableColumnValuePairs = {
   table: string
   whereColumnValuePairs: ColumnValuePair[]
+}
+
+//
+//  A filter of fetchFiltered and fetchTotalRows
+//
+export type Filter = {
+  column: string
+  operator: Comparison_operator
+  value: string | number | (string | number)[]
 }
 
 //

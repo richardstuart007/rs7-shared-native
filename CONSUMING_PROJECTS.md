@@ -36,15 +36,21 @@ It is native code, so the app needs a new Android build after adding it.
 | `rs7-shared-native/BlueBox` | default `BlueBox` |
 | `rs7-shared-native/ListBox` | default `ListBox` |
 | `rs7-shared-native/ListRow` | default `ListRow`, type `ListRowResult` |
+| `rs7-shared-native/MyButton`, `/MyInput`, `/MyInputNumeric`, `/MyTab` | the component of that name |
+| `rs7-shared-native/MyConfirmDialog` | `MyConfirmDialog`, type `ConfirmDialogInt` |
+| `rs7-shared-native/MyPaginationFooter` | default `MyPaginationFooter` |
+| `rs7-shared-native/MyPopup` | default `MyPopup` |
+| `rs7-shared-native/OwnerPage` | default `OwnerPage` |
+| `rs7-shared-native/OwnerTableLogging` | default `OwnerTableLogging` |
 | `rs7-shared-native/ScreenScroll` | default `ScreenScroll` |
 | `rs7-shared-native/UpdateBanner` | default `UpdateBanner` |
 | `rs7-shared-native/appVersion` | `appVersion`, `latestReleaseVersion`, `isNewerVersion` |
 | `rs7-shared-native/constants` | every constant below, type `AppFonts` |
 | `rs7-shared-native/db_start` | `db_start` (needs `expo-sqlite`) |
 | `rs7-shared-native/table_fetch`, `/table_write`, `/table_update`, `/table_upsert`, `/table_delete`, `/table_count`, `/table_check`, `/table_query` | the function of that name |
+| `rs7-shared-native/fetchFiltered`, `/fetchTotalRows` | the function of that name |
 | `rs7-shared-native/write_logging` | `write_logging` |
-| `rs7-shared-native/structures` | types `TableResult`, `ColumnValuePair`, `WriteColumnValuePair`, `Comparison_operator`, `TableColumnValuePairs`, `SchemaStep`, `WriteLoggingProps`, `table_Logging` |
-| `rs7-shared-native/db` | `sql`, for this package's own use: call the table functions instead |
+| `rs7-shared-native/structures` | types `TableResult`, `Filter`, `ColumnValuePair`, `WriteColumnValuePair`, `Comparison_operator`, `TableColumnValuePairs`, `SchemaStep`, `WriteLoggingProps`, `table_Logging` |
 
 ## Constants and overrides
 
@@ -71,9 +77,16 @@ The defaults live in this package. To override one, put a constant in the app's 
 | `ListBox_dftBackgroundColor` | `#E3EDE6` | ListBox `backgroundColor` |
 | `ListBox_headingDftColor` | `#166534` | ListBox `headingColor` |
 | `ListRow_dftBackgroundColor` | `#FFF4CC` | ListRow `backgroundColor` |
+| `MyButton_dftBackgroundColor` | `#3b82f6` | MyButton `backgroundColor` |
+| `MyInput_dftBorderColor` | `#3b82f6` | MyInput `borderColor` |
+| `MyPaginationFooter_dftBackgroundColor` | `#fef9c3` | MyPaginationFooter `backgroundColor` |
+| `MyPopup_dftBackgroundColor` | `#ffffff` | MyPopup `backgroundColor` |
+| `MyTab_dftActiveColor` | `#2563eb` | MyTab `activeColor` |
 | `ScreenScroll_padding` | 16 | no prop |
 | `ScreenScroll_dftGap` | 10 | ScreenScroll `gap` |
 | `UpdateBanner_dftBackgroundColor` | `#1d4ed8` | UpdateBanner `backgroundColor` |
+
+The other `My…` and `OwnerTableLogging_…` constants have no prop.
 
 ### Fonts
 
@@ -93,6 +106,7 @@ The app's top bar, set as the navigator's `header`. The back arrow uses Expo Rou
 - `title`*: string, usually the app's name
 - `showBack`*: boolean, shows the back arrow
 - `isTestBuild`*: boolean; pass the app's `TEST_BUILD`. True gives the test colour
+- `onTitleLongPress`: called when the title is pressed and held; see [Owner page](#owner-page)
 - `backgroundColor`, `testBackgroundColor`, `fonts`
 
 ### BlueBox
@@ -118,6 +132,45 @@ One tappable row in a ListBox.
 - `result`: `ListRowResult`, `{ text, color }`, a badge at the right
 - `backgroundColor`, `fonts`
 
+### MyButton
+- `children`*: string, the button's text
+- `onPress`*; `disabled`: faded, ignores taps
+- `backgroundColor`, `fonts`
+
+### MyInput, MyInputNumeric
+- MyInput: `value`* string, `onChangeText`*
+- MyInputNumeric: `value`* number or `''`, `onChange`* gives a number, or null when emptied. Whole
+  numbers from 0 only
+- Both: every other `TextInput` prop except `style`; `borderColor`, `fonts`
+
+### MyTab
+One tab or choice of a set. The caller holds which is active.
+
+- `children`*: string; `onPress`*; `active`: boolean
+- `variant`: `'underline'` (default) for page tabs, `'pill'` for a small choice
+- `activeColor`, `fonts`
+
+### MyPopup
+Panel over the screen, with a close button. Its content scrolls.
+
+- `isOpen`*, `children`*
+- `onClose`*: also called by the phone's back button
+- `backgroundColor`
+
+### MyConfirmDialog
+No / Yes question.
+
+- `confirmDialog`*: `ConfirmDialogInt`, `{ isOpen, title, subTitle, onConfirm }`. `onConfirm` must
+  close the dialog itself
+- `setConfirmDialog`*: the state's setter; `fonts`
+
+### MyPaginationFooter
+Rows per page, row count and page numbers, for a list read with `fetchFiltered`.
+
+- `totalPages`*, `statecurrentPage`* (from 1), `setStateCurrentPage`*
+- `rowsPerPage`*, `setRowsPerPage`*, `rowsOptions`*, `totalRows`*
+- `backgroundColor`, `fonts`
+
 ### ScreenScroll
 The scrolling page a screen is built on. Keeps the last item clear of the phone's navigation bar.
 
@@ -131,6 +184,43 @@ The scrolling page a screen is built on. Keeps the last item clear of the phone'
 - `latestVersion`*: string, e.g. `1.0.2`
 - `onPress`*: tap on the banner
 - `backgroundColor`, `fonts`
+
+## Owner page
+
+For the app's owner, not its users: it shows the log kept on this phone, in the live app and the test
+build. It needs the database (`db_start`).
+
+1. Add the route, e.g. `app/owner.tsx`:
+
+```tsx
+import OwnerPage from 'rs7-shared-native/OwnerPage'
+import OwnerTableLogging from 'rs7-shared-native/OwnerTableLogging'
+
+export default function Owner() {
+  return <OwnerPage tabs={[{ label: 'Logging', content: <OwnerTableLogging /> }]} />
+}
+```
+
+2. Open it by pressing and holding the app's name in the top bar:
+
+```tsx
+<AppBar title={APP_NAME} showBack={showBack} isTestBuild={TEST_BUILD} onTitleLongPress={openOwner} />
+```
+
+```ts
+function openOwner(): void {
+  router.navigate('/owner')
+}
+```
+
+- **Never show a link or button to it.** The page is hidden, not locked: there is no passcode, and a
+  user could find the long press or open the route through the app's link scheme. Add no tab that
+  shows or does anything a user must not.
+- `OwnerPage` scrolls by itself: don't wrap it, or a tab's content, in `ScreenScroll`.
+- If the app has its own `fonts`, pass them to both components.
+- **Truncate Logging** empties `xlg_logging` after a confirmation. The user approved this for that
+  table only.
+- Many entries just say `DB_SQL`, the trace of one query, in the test build only. Tap one for its SQL.
 
 ## appVersion
 
@@ -197,6 +287,8 @@ and never throws. `?` marks optional parameters; all take an object except `tabl
 | Function | Parameters | `data` |
 |---|---|---|
 | `table_fetch` | `caller, table, whereColumnValuePairs?, orderBy?, distinct?, columns?, limit?` | the rows |
+| `fetchFiltered` | `caller, table, filters?, orderBy?, limit?, offset?` | one page of rows |
+| `fetchTotalRows` | `caller, table, filters?` | the number of rows on all pages |
 | `table_write` | `caller, table, columnValuePairs, conflictColumn?` | the inserted row; `[]` if it already existed |
 | `table_update` | `caller, table, columnValuePairs, whereColumnValuePairs` (equality only) | the updated rows |
 | `table_upsert` | `caller, table, columnValuePairs, conflictColumns, updateColumns?` | the inserted or updated row |
@@ -207,6 +299,9 @@ and never throws. `?` marks optional parameters; all take an object except `tabl
 
 - `conflictColumn` and `conflictColumns` need a UNIQUE index or primary key on those columns.
 - `table_delete` with no conditions deletes every row. An empty `NOT IN` list is refused.
+- `fetchFiltered` and `fetchTotalRows` are for paged lists: give both the same `filters`. Their `LIKE`
+  finds the value anywhere in the column; `table_fetch`'s needs its own `%`. Unlike rs7-shared they
+  take no `joins` or `distinctColumns`.
 - Use `table_query` only when no other function fits. Placeholders are `$1`, `$2`…, one statement
   per call.
 
@@ -241,6 +336,6 @@ failures.
 
 - **With the database started:** a row in `xlg_logging`. `'E'`, `'W'` and `'D'` (debugging the real
   app) are always written, `'I'` only in the test build. The log is emptied when the app version
-  changes; otherwise it is never trimmed.
+  changes, or with Truncate Logging on the [owner page](#owner-page); otherwise it is never trimmed.
 - **Without a database, or before `db_start`:** printed with `console.log`, whatever the severity,
   and not kept. This works without `expo-sqlite` installed.

@@ -11,6 +11,8 @@
 //      backgroundColor     — the bar's colour; defaults to AppBar_dftBackgroundColor
 //      testBackgroundColor — its colour in the test build; defaults to
 //                            AppBar_testDftBackgroundColor
+//      onTitleLongPress    — optional; called when the title is pressed and held. Nothing on
+//                            the bar shows it: apps use it to open the owner page
 //      fonts               — the font names; defaults to App_dftFonts
 //
 //  2) NOTES
@@ -23,6 +25,7 @@
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, from the native apps' own copies; isTestBuild, the colours and the fonts
 //                 are props
+//    2026-12-30 — new optional onTitleLongPress
 //==============================================================================================
 
 import { router } from 'expo-router'
@@ -44,6 +47,7 @@ type Props = {
   isTestBuild: boolean
   backgroundColor?: string
   testBackgroundColor?: string
+  onTitleLongPress?: () => void
   fonts?: AppFonts
 }
 
@@ -54,6 +58,7 @@ export default function AppBar(props: Props) {
     isTestBuild,
     backgroundColor = AppBar_dftBackgroundColor,
     testBackgroundColor = AppBar_testDftBackgroundColor,
+    onTitleLongPress,
     fonts = App_dftFonts
   } = props
   const insets = useSafeAreaInsets()
@@ -79,14 +84,16 @@ export default function AppBar(props: Props) {
             </Pressable>
           )}
         </View>
-        <Text
-          style={titleStyle}
-          numberOfLines={1}
-          maxFontSizeMultiplier={AppBar_maxTextScale}
-          accessibilityRole='header'
-        >
-          {title}
-        </Text>
+        <Pressable style={styles.titleArea} onLongPress={onTitleLongPress} accessible={false}>
+          <Text
+            style={titleStyle}
+            numberOfLines={1}
+            maxFontSizeMultiplier={AppBar_maxTextScale}
+            accessibilityRole='header'
+          >
+            {title}
+          </Text>
+        </Pressable>
         <View style={styles.side} />
       </View>
     </View>
@@ -105,5 +112,6 @@ const styles = StyleSheet.create({
   side: { width: AppBar_dftHeight, height: AppBar_dftHeight },
   back: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   arrow: { color: '#ffffff', fontSize: 24, lineHeight: 28 },
-  title: { flex: 1, fontSize: 18, color: '#ffffff', textAlign: 'center' }
+  titleArea: { flex: 1, height: AppBar_dftHeight, justifyContent: 'center' },
+  title: { fontSize: 18, color: '#ffffff', textAlign: 'center' }
 })
