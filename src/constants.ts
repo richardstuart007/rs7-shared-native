@@ -8,23 +8,23 @@
 //                   The app loads it (expo-font). One family per style, so never combine them
 //                   with fontWeight or fontStyle
 //
-//    AppBar_dftBackgroundColor     — dark emerald green: the top bar
-//    AppBar_testDftBackgroundColor — dark red: the top bar in the test build, so it can't be
-//                                    mistaken for the real app
-//    AppBar_dftHeight              — height of the top bar, not counting the phone's status
-//                                    strip; also the size of its back arrow's tap area
-//    AppBar_maxTextScale           — the title grows with the phone's text size only this far
+//    MyAppBar_dftBackgroundColor     — dark emerald green: the top bar
+//    MyAppBar_testDftBackgroundColor — dark red: the top bar in the test build, so it can't be
+//                                      mistaken for the real app
+//    MyAppBar_dftHeight              — height of the top bar, not counting the phone's status
+//                                      strip; also the size of its back arrow's tap area
+//    MyAppBar_maxTextScale           — the title grows with the phone's text size only this far
 //
-//    BlueBox_dftBackgroundColor — light blue: the box
-//    BlueBox_dftAccentColor     — blue: the box's outline and its button
-//    BlueBox_titleLineHeight    — line height of the title
-//    BlueBox_buttonHeight       — height of the button after the title
+//    MyBlueBox_dftBackgroundColor — light blue: the box
+//    MyBlueBox_dftAccentColor     — blue: the box's outline and its button
+//    MyBlueBox_titleLineHeight    — line height of the title
+//    MyBlueBox_buttonHeight       — height of the button after the title
 //
-//    ListBox_dftBorderColor     — dark emerald green: the outline
-//    ListBox_dftBackgroundColor — pale green: the background
-//    ListBox_headingDftColor    — clearer dark green: the heading
+//    MyListBox_dftBorderColor     — dark emerald green: the outline
+//    MyListBox_dftBackgroundColor — pale green: the background
+//    MyListBox_headingDftColor    — clearer dark green: the heading
 //
-//    ListRow_dftBackgroundColor — butter yellow: the row (its text is black)
+//    MyListRow_dftBackgroundColor — butter yellow: the row (its text is black)
 //
 //    MyButton_dftBackgroundColor — blue: the button
 //    MyButton_minHeight          — its height, unless large text needs more
@@ -59,10 +59,10 @@
 //    OwnerTableLogging_selectedRowColor     — light blue: the row whose popup is open
 //    OwnerTableLogging_truncateButtonColor  — red: the Truncate Logging button
 //
-//    ScreenScroll_padding — space around the screen's content
-//    ScreenScroll_dftGap  — space between items
+//    MyScreenScroll_padding — space around the screen's content
+//    MyScreenScroll_dftGap  — space between items
 //
-//    UpdateBanner_dftBackgroundColor — blue: the banner
+//    MyUpdateBanner_dftBackgroundColor — blue: the banner
 //==============================================================================================
 
 export type AppFonts = {
@@ -85,32 +85,32 @@ export type MyButtonSize = {
 }
 
 //
-//  AppBar
+//  MyAppBar
 //
-export const AppBar_dftBackgroundColor = '#1F4D3A'
-export const AppBar_testDftBackgroundColor = '#8B1E1E'
-export const AppBar_dftHeight = 44
-export const AppBar_maxTextScale = 1.4
+export const MyAppBar_dftBackgroundColor = '#1F4D3A'
+export const MyAppBar_testDftBackgroundColor = '#8B1E1E'
+export const MyAppBar_dftHeight = 44
+export const MyAppBar_maxTextScale = 1.4
 
 //
-//  BlueBox
+//  MyBlueBox
 //
-export const BlueBox_dftBackgroundColor = '#BFDBFE'
-export const BlueBox_dftAccentColor = '#1d4ed8'
-export const BlueBox_titleLineHeight = 28
-export const BlueBox_buttonHeight = 22
+export const MyBlueBox_dftBackgroundColor = '#BFDBFE'
+export const MyBlueBox_dftAccentColor = '#1d4ed8'
+export const MyBlueBox_titleLineHeight = 28
+export const MyBlueBox_buttonHeight = 22
 
 //
-//  ListBox
+//  MyListBox
 //
-export const ListBox_dftBorderColor = '#1F4D3A'
-export const ListBox_dftBackgroundColor = '#E3EDE6'
-export const ListBox_headingDftColor = '#166534'
+export const MyListBox_dftBorderColor = '#1F4D3A'
+export const MyListBox_dftBackgroundColor = '#E3EDE6'
+export const MyListBox_headingDftColor = '#166534'
 
 //
-//  ListRow
+//  MyListRow
 //
-export const ListRow_dftBackgroundColor = '#FFF4CC'
+export const MyListRow_dftBackgroundColor = '#FFF4CC'
 
 //
 //  MyButton
@@ -173,12 +173,12 @@ export const OwnerTableLogging_selectedRowColor = '#dbeafe'
 export const OwnerTableLogging_truncateButtonColor = '#ef4444'
 
 //
-//  ScreenScroll
+//  MyScreenScroll
 //
-export const ScreenScroll_padding = 16
-export const ScreenScroll_dftGap = 10
+export const MyScreenScroll_padding = 16
+export const MyScreenScroll_dftGap = 10
 
 //
-//  UpdateBanner
+//  MyUpdateBanner
 //
-export const UpdateBanner_dftBackgroundColor = '#1d4ed8'
+export const MyUpdateBanner_dftBackgroundColor = '#1d4ed8'

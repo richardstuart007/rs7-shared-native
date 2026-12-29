@@ -19,8 +19,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import ListBox from '../components/ListBox'
-import ListRow from '../components/ListRow'
+import MyListBox from '../components/MyListBox'
+import MyListRow from '../components/MyListRow'
 import { MyButton } from '../components/MyButton'
 import { MyConfirmDialog, type ConfirmDialogInt } from '../components/MyConfirmDialog'
 import { MyInput } from '../components/MyInput'
@@ -30,7 +30,7 @@ import MyPopup from '../components/MyPopup'
 import { MyTab } from '../components/MyTab'
 import {
   App_dftFonts,
-  ListRow_dftBackgroundColor,
+  MyListRow_dftBackgroundColor,
   OwnerTableLogging_filterDebounceMs,
   OwnerTableLogging_msgTruncateLen,
   OwnerTableLogging_popupBackgroundColor,
@@ -123,7 +123,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
     backgroundColor:
       row.lg_lgid === popup?.lg_lgid
         ? OwnerTableLogging_selectedRowColor
-        : ListRow_dftBackgroundColor
+        : MyListRow_dftBackgroundColor
   }))
   const sqlViewTabs = SQL_VIEWS.map(({ sqlViewOption, label }) => ({
     sqlViewOption,
@@ -143,7 +143,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
         </MyButton>
       </View>
 
-      <ListBox heading='Filters' fonts={fonts}>
+      <MyListBox heading='Filters' fonts={fonts}>
         <View style={styles.filters}>
           <FilterField label='Severity' fonts={fonts}>
             <MyInput
@@ -239,13 +239,13 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
             </View>
           </FilterField>
         </View>
-      </ListBox>
+      </MyListBox>
 
       {showMessage && <Text style={messageStyle}>{message}</Text>}
 
-      <ListBox heading='Logging (dates in UTC)' fonts={fonts}>
+      <MyListBox heading='Logging (dates in UTC)' fonts={fonts}>
         {listRows.map(({ row, title, detail, backgroundColor }) => (
-          <ListRow
+          <MyListRow
             key={row.lg_lgid}
             title={title}
             detail={detail}
@@ -255,7 +255,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
           />
         ))}
         {showNoRows && <Text style={noRowsStyle}>No data available</Text>}
-      </ListBox>
+      </MyListBox>
 
       <MyPaginationFooter
         totalPages={totalPages}

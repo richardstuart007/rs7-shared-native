@@ -1,6 +1,6 @@
 //==============================================================================================
 //  1) DESCRIPTION
-//    BlueBox — the light blue box with a blue outline and black text that names what is open
+//    MyBlueBox — the light blue box with a blue outline and black text that names what is open
 //    (e.g. the active player, or the question set in use). The box itself is not tappable; a
 //    screen that needs that wraps it in a Pressable.
 //
@@ -10,22 +10,23 @@
 //      buttonLabel     — optional button drawn right after the name, about as high as its
 //                        letters ('Change')
 //      detail          — optional second line
-//      backgroundColor — the box's colour; defaults to BlueBox_dftBackgroundColor
-//      accentColor     — the outline and button colour; defaults to BlueBox_dftAccentColor
+//      backgroundColor — the box's colour; defaults to MyBlueBox_dftBackgroundColor
+//      accentColor     — the outline and button colour; defaults to MyBlueBox_dftAccentColor
 //      fonts           — the font names; defaults to App_dftFonts
 //
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, from the native apps' own copies; the colours and fonts are props
+//    2026-12-30 — renamed from BlueBox: shared components start with My
 //==============================================================================================
 
 import { StyleSheet, Text, View } from 'react-native'
 
 import {
   App_dftFonts,
-  BlueBox_buttonHeight,
-  BlueBox_dftAccentColor,
-  BlueBox_dftBackgroundColor,
-  BlueBox_titleLineHeight,
+  MyBlueBox_buttonHeight,
+  MyBlueBox_dftAccentColor,
+  MyBlueBox_dftBackgroundColor,
+  MyBlueBox_titleLineHeight,
   type AppFonts
 } from '../constants'
 
@@ -39,14 +40,14 @@ type Props = {
   fonts?: AppFonts
 }
 
-export default function BlueBox(props: Props) {
+export default function MyBlueBox(props: Props) {
   const {
     label,
     title,
     buttonLabel,
     detail,
-    backgroundColor = BlueBox_dftBackgroundColor,
-    accentColor = BlueBox_dftAccentColor,
+    backgroundColor = MyBlueBox_dftBackgroundColor,
+    accentColor = MyBlueBox_dftAccentColor,
     fonts = App_dftFonts
   } = props
 
@@ -92,12 +93,12 @@ const styles = StyleSheet.create({
   title: {
     flexShrink: 1,
     fontSize: 20,
-    lineHeight: BlueBox_titleLineHeight,
+    lineHeight: MyBlueBox_titleLineHeight,
     color: '#000000'
   },
   label: { fontSize: 14 },
   button: {
-    height: BlueBox_buttonHeight,
+    height: MyBlueBox_buttonHeight,
     justifyContent: 'center',
     borderRadius: 6,
     paddingHorizontal: 12

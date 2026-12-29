@@ -1,13 +1,13 @@
 //==============================================================================================
 //  1) DESCRIPTION
-//    ScreenScroll — the scrolling page a screen is built on: padding around the content, a gap
+//    MyScreenScroll — the scrolling page a screen is built on: padding around the content, a gap
 //    between items, and extra space at the bottom for the phone's own navigation bar (e.g.
 //    Samsung's back / home / recent buttons), so the last item can always be scrolled clear of
 //    it and tapped.
 //
 //    Parameters:
 //      children — the screen's content
-//      gap      — space between items; defaults to ScreenScroll_dftGap
+//      gap      — space between items; defaults to MyScreenScroll_dftGap
 //      ref      — optional, for screens that scroll themselves
 //
 //  2) NOTES
@@ -17,13 +17,14 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, from the native apps' own copies
+//    2026-12-30 — renamed from ScreenScroll: shared components start with My
 //==============================================================================================
 
 import type { ReactNode, Ref } from 'react'
 import { ScrollView, type ScrollViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { ScreenScroll_dftGap, ScreenScroll_padding } from '../constants'
+import { MyScreenScroll_dftGap, MyScreenScroll_padding } from '../constants'
 
 type Props = {
   children: ReactNode
@@ -31,14 +32,14 @@ type Props = {
   ref?: Ref<ScrollViewInstance>
 }
 
-export default function ScreenScroll(props: Props) {
-  const { children, gap = ScreenScroll_dftGap, ref } = props
+export default function MyScreenScroll(props: Props) {
+  const { children, gap = MyScreenScroll_dftGap, ref } = props
   const insets = useSafeAreaInsets()
 
   const contentStyle = {
-    padding: ScreenScroll_padding,
+    padding: MyScreenScroll_padding,
     gap,
-    paddingBottom: ScreenScroll_padding + insets.bottom
+    paddingBottom: MyScreenScroll_padding + insets.bottom
   }
 
   return (

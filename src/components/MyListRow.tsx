@@ -1,27 +1,30 @@
 //==============================================================================================
 //  1) DESCRIPTION
-//    ListRow — one tappable row of a list: a butter-yellow card with a name on one line and a
-//    detail line below it, optionally ending in a result badge at the right. Shown inside a
-//    ListBox.
+//    MyListRow — one row of a list: a butter-yellow card with a name on one line and a detail line
+//    below it, optionally ending in a result badge at the right. The row is tappable when given
+//    onPress. Shown inside a MyListBox.
 //
 //    Parameters:
 //      title           — the name; kept to one line, ending in "…" when it doesn't fit
 //      detail          — the line below, e.g. '5 quizzes · 25 questions'
 //      result          — optional badge at the right-hand end of the detail line, e.g.
 //                        { text: 'Win', color } — white with the text in that colour
-//      onPress         — tap on the row
-//      backgroundColor — the row's colour; defaults to ListRow_dftBackgroundColor
+//      onPress         — optional tap on the row; without it the row is not tappable, and looks
+//                        the same
+//      backgroundColor — the row's colour; defaults to MyListRow_dftBackgroundColor
 //      fonts           — the font names; defaults to App_dftFonts
 //
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, from the native apps' own copies; the colour and fonts are props
+//    2026-12-30 — onPress is optional; a row without it is not tappable
+//    2026-12-30 — renamed from ListRow: shared components start with My
 //==============================================================================================
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { App_dftFonts, ListRow_dftBackgroundColor, type AppFonts } from '../constants'
+import { App_dftFonts, MyListRow_dftBackgroundColor, type AppFonts } from '../constants'
 
-export type ListRowResult = {
+export type MyListRowResult = {
   text: string
   color: string
 }
@@ -29,21 +32,25 @@ export type ListRowResult = {
 type Props = {
   title: string
   detail: string
-  result?: ListRowResult
-  onPress: () => void
+  result?: MyListRowResult
+  onPress?: () => void
   backgroundColor?: string
   fonts?: AppFonts
 }
 
-export default function ListRow(props: Props) {
+export default function MyListRow(props: Props) {
   const {
     title,
     detail,
     result,
     onPress,
-    backgroundColor = ListRow_dftBackgroundColor,
+    backgroundColor = MyListRow_dftBackgroundColor,
     fonts = App_dftFonts
   } = props
+
+  const isTappable = onPress !== undefined
+  const isDisabled = !isTappable
+  const rowRole = isTappable ? 'button' : undefined
 
   const showResult = result !== undefined
   const resultText = result?.text ?? ''
@@ -55,7 +62,7 @@ export default function ListRow(props: Props) {
   const resultTextStyle = [styles.resultText, { fontFamily: fonts.bold, color: resultColor }]
 
   return (
-    <Pressable onPress={onPress} accessibilityRole='button' style={rowStyle}>
+    <Pressable onPress={onPress} disabled={isDisabled} accessibilityRole={rowRole} style={rowStyle}>
       <View style={styles.textBlock}>
         <Text style={nameStyle} numberOfLines={1} ellipsizeMode='tail'>
           {title}

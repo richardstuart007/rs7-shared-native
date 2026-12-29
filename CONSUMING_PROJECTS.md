@@ -32,18 +32,18 @@ It is native code, so the app needs a new Android build after adding it.
 
 | Import | Export |
 |---|---|
-| `rs7-shared-native/AppBar` | default `AppBar` |
-| `rs7-shared-native/BlueBox` | default `BlueBox` |
-| `rs7-shared-native/ListBox` | default `ListBox` |
-| `rs7-shared-native/ListRow` | default `ListRow`, type `ListRowResult` |
+| `rs7-shared-native/MyAppBar` | default `MyAppBar` |
+| `rs7-shared-native/MyBlueBox` | default `MyBlueBox` |
+| `rs7-shared-native/MyListBox` | default `MyListBox` |
+| `rs7-shared-native/MyListRow` | default `MyListRow`, type `MyListRowResult` |
 | `rs7-shared-native/MyButton`, `/MyInput`, `/MyInputNumeric`, `/MyTab` | the component of that name |
 | `rs7-shared-native/MyConfirmDialog` | `MyConfirmDialog`, type `ConfirmDialogInt` |
 | `rs7-shared-native/MyPaginationFooter` | default `MyPaginationFooter` |
 | `rs7-shared-native/MyPopup` | default `MyPopup` |
 | `rs7-shared-native/OwnerPage` | default `OwnerPage` |
 | `rs7-shared-native/OwnerTableLogging` | default `OwnerTableLogging` |
-| `rs7-shared-native/ScreenScroll` | default `ScreenScroll` |
-| `rs7-shared-native/UpdateBanner` | default `UpdateBanner` |
+| `rs7-shared-native/MyScreenScroll` | default `MyScreenScroll` |
+| `rs7-shared-native/MyUpdateBanner` | default `MyUpdateBanner` |
 | `rs7-shared-native/appVersion` | `appVersion`, `latestReleaseVersion`, `isNewerVersion` |
 | `rs7-shared-native/constants` | every constant below, types `AppFonts`, `MyButtonSize` |
 | `rs7-shared-native/db_start` | `db_start` (needs `expo-sqlite`) |
@@ -58,34 +58,34 @@ The defaults live in this package. To override one, put a constant in the app's 
 `src/constants.ts` and pass it in as the prop. Don't redefine a default the app doesn't change.
 
 ```tsx
-<AppBar title={APP_NAME} showBack={showBack} isTestBuild={TEST_BUILD} backgroundColor={APP_BAR_COLOR} />
-<ListBox borderColor={APP_BAR_COLOR}>{rows}</ListBox>
+<MyAppBar title={APP_NAME} showBack={showBack} isTestBuild={TEST_BUILD} backgroundColor={APP_BAR_COLOR} />
+<MyListBox borderColor={APP_BAR_COLOR}>{rows}</MyListBox>
 ```
 
 | Constant | Default | Override with |
 |---|---|---|
 | `App_dftFonts` | Source Sans 3 names (below) | `fonts` on each component with text |
-| `AppBar_dftBackgroundColor` | `#1F4D3A` | AppBar `backgroundColor` |
-| `AppBar_testDftBackgroundColor` | `#8B1E1E` | AppBar `testBackgroundColor` |
-| `AppBar_dftHeight` | 44 | no prop |
-| `AppBar_maxTextScale` | 1.4 | no prop |
-| `BlueBox_dftBackgroundColor` | `#BFDBFE` | BlueBox `backgroundColor` |
-| `BlueBox_dftAccentColor` | `#1d4ed8` | BlueBox `accentColor` |
-| `BlueBox_titleLineHeight` | 28 | no prop |
-| `BlueBox_buttonHeight` | 22 | no prop |
-| `ListBox_dftBorderColor` | `#1F4D3A` | ListBox `borderColor` |
-| `ListBox_dftBackgroundColor` | `#E3EDE6` | ListBox `backgroundColor` |
-| `ListBox_headingDftColor` | `#166534` | ListBox `headingColor` |
-| `ListRow_dftBackgroundColor` | `#FFF4CC` | ListRow `backgroundColor` |
+| `MyAppBar_dftBackgroundColor` | `#1F4D3A` | MyAppBar `backgroundColor` |
+| `MyAppBar_testDftBackgroundColor` | `#8B1E1E` | MyAppBar `testBackgroundColor` |
+| `MyAppBar_dftHeight` | 44 | no prop |
+| `MyAppBar_maxTextScale` | 1.4 | no prop |
+| `MyBlueBox_dftBackgroundColor` | `#BFDBFE` | MyBlueBox `backgroundColor` |
+| `MyBlueBox_dftAccentColor` | `#1d4ed8` | MyBlueBox `accentColor` |
+| `MyBlueBox_titleLineHeight` | 28 | no prop |
+| `MyBlueBox_buttonHeight` | 22 | no prop |
+| `MyListBox_dftBorderColor` | `#1F4D3A` | MyListBox `borderColor` |
+| `MyListBox_dftBackgroundColor` | `#E3EDE6` | MyListBox `backgroundColor` |
+| `MyListBox_headingDftColor` | `#166534` | MyListBox `headingColor` |
+| `MyListRow_dftBackgroundColor` | `#FFF4CC` | MyListRow `backgroundColor` |
 | `MyButton_dftBackgroundColor` | `#3b82f6` | MyButton `backgroundColor` |
 | `MyButton_dftSize` | padding 0 / 14, font 14, `minHeight` 36 | MyButton `size` |
 | `MyInput_dftBorderColor` | `#3b82f6` | MyInput `borderColor` |
 | `MyPaginationFooter_dftBackgroundColor` | `#fef9c3` | MyPaginationFooter `backgroundColor` |
 | `MyPopup_dftBackgroundColor` | `#ffffff` | MyPopup `backgroundColor` |
 | `MyTab_dftActiveColor` | `#2563eb` | MyTab `activeColor` |
-| `ScreenScroll_padding` | 16 | no prop |
-| `ScreenScroll_dftGap` | 10 | ScreenScroll `gap` |
-| `UpdateBanner_dftBackgroundColor` | `#1d4ed8` | UpdateBanner `backgroundColor` |
+| `MyScreenScroll_padding` | 16 | no prop |
+| `MyScreenScroll_dftGap` | 10 | MyScreenScroll `gap` |
+| `MyUpdateBanner_dftBackgroundColor` | `#1d4ed8` | MyUpdateBanner `backgroundColor` |
 
 The other `My…` and `OwnerTableLogging_…` constants have no prop.
 
@@ -101,7 +101,7 @@ load `SourceSans3_400Regular`, `SourceSans3_700Bold` and `SourceSans3_700Bold_It
 
 Props marked * are required.
 
-### AppBar
+### MyAppBar
 The app's top bar, set as the navigator's `header`. The back arrow uses Expo Router.
 
 - `title`*: string, usually the app's name
@@ -110,27 +110,27 @@ The app's top bar, set as the navigator's `header`. The back arrow uses Expo Rou
 - `onTitleLongPress`: called when the title is pressed and held; see [Owner page](#owner-page)
 - `backgroundColor`, `testBackgroundColor`, `fonts`
 
-### BlueBox
+### MyBlueBox
 Light blue box naming what is open. Not tappable itself: wrap it in a `Pressable`.
 
 - `title`*: string, bold, wraps
 - `label`: small text before the title; `buttonLabel`: button after it; `detail`: second line
 - `backgroundColor`, `accentColor`, `fonts`
 
-### ListBox
+### MyListBox
 Outlined box around a list of rows.
 
 - `children`*: the rows
 - `heading`: string, bold title at the top
 - `borderColor`, `backgroundColor`, `headingColor`, `fonts`
 
-### ListRow
-One tappable row in a ListBox.
+### MyListRow
+One row in a MyListBox, tappable when given `onPress`.
 
 - `title`*: string, one line, cut with "…"
 - `detail`*: string, the line below
-- `onPress`*: tap on the row
-- `result`: `ListRowResult`, `{ text, color }`, a badge at the right
+- `onPress`: tap on the row; without it the row is not tappable
+- `result`: `MyListRowResult`, `{ text, color }`, a badge at the right
 - `backgroundColor`, `fonts`
 
 ### MyButton
@@ -176,14 +176,14 @@ Rows per page, row count and page numbers, for a list read with `fetchFiltered`.
 - `rowsPerPage`*, `setRowsPerPage`*, `rowsOptions`*, `totalRows`*
 - `backgroundColor`, `fonts`
 
-### ScreenScroll
+### MyScreenScroll
 The scrolling page a screen is built on. Keeps the last item clear of the phone's navigation bar.
 
 - `children`*: the content
 - `gap`: number, space between items
 - `ref`: `Ref<ScrollViewInstance>`, for screens that scroll themselves
 
-### UpdateBanner
+### MyUpdateBanner
 "New version v1.0.2 available — tap to update".
 
 - `latestVersion`*: string, e.g. `1.0.2`
@@ -209,7 +209,7 @@ export default function Owner() {
 2. Open it by pressing and holding the app's name in the top bar:
 
 ```tsx
-<AppBar title={APP_NAME} showBack={showBack} isTestBuild={TEST_BUILD} onTitleLongPress={openOwner} />
+<MyAppBar title={APP_NAME} showBack={showBack} isTestBuild={TEST_BUILD} onTitleLongPress={openOwner} />
 ```
 
 ```ts
@@ -221,7 +221,7 @@ function openOwner(): void {
 - **Never show a link or button to it.** The page is hidden, not locked: there is no passcode, and a
   user could find the long press or open the route through the app's link scheme. Add no tab that
   shows or does anything a user must not.
-- `OwnerPage` scrolls by itself: don't wrap it, or a tab's content, in `ScreenScroll`.
+- `OwnerPage` scrolls by itself: don't wrap it, or a tab's content, in `MyScreenScroll`.
 - If the app has its own `fonts`, pass them to both components.
 - **Truncate Logging** empties `xlg_logging` after a confirmation. The user approved this for that
   table only.

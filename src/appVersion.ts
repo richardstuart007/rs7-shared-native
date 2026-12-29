@@ -1,7 +1,7 @@
 //==============================================================================================
 //  1) DESCRIPTION
 //    appVersion — the installed app version and the latest released version, for a version
-//    footer and the UpdateBanner.
+//    footer and the MyUpdateBanner.
 //
 //    Exports:
 //      appVersion           — installed version from the app's app.json (expo.version), e.g.

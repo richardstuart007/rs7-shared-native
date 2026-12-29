@@ -9,7 +9,7 @@
 //
 //  2) NOTES
 //    Nothing here stops a user opening the page: the app simply shows no link to it, and opens it
-//    from AppBar's onTitleLongPress.
+//    from MyAppBar's onTitleLongPress.
 //
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's OwnerPage, without persistKey
@@ -19,7 +19,7 @@ import { useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { MyTab } from '../components/MyTab'
-import ScreenScroll from '../components/ScreenScroll'
+import MyScreenScroll from '../components/MyScreenScroll'
 import { App_dftFonts, type AppFonts } from '../constants'
 
 type TabConfig = { label: string; content: ReactNode }
@@ -36,7 +36,7 @@ export default function OwnerPage({ tabs, fonts = App_dftFonts }: Props) {
   const activeContent = tabs.find(({ label }) => label === activeTab)?.content
 
   return (
-    <ScreenScroll>
+    <MyScreenScroll>
       <View style={styles.tabBar}>
         {tabItems.map(({ label, isActive }) => (
           <MyTab key={label} active={isActive} onPress={() => setActiveTab(label)} fonts={fonts}>
@@ -45,7 +45,7 @@ export default function OwnerPage({ tabs, fonts = App_dftFonts }: Props) {
         ))}
       </View>
       {activeContent}
-    </ScreenScroll>
+    </MyScreenScroll>
   )
 }
 
