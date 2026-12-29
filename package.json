@@ -1,6 +1,6 @@
 {
   "name": "rs7-shared-native",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Shared package for the rs7 native apps (Expo / React Native)",
   "private": true,
   "exports": {
@@ -11,13 +11,26 @@
     "./ListBox": "./src/components/ListBox.tsx",
     "./ListRow": "./src/components/ListRow.tsx",
     "./ScreenScroll": "./src/components/ScreenScroll.tsx",
-    "./UpdateBanner": "./src/components/UpdateBanner.tsx"
+    "./UpdateBanner": "./src/components/UpdateBanner.tsx",
+    "./db": "./src/tables/db.ts",
+    "./db_start": "./src/tables/db_start.ts",
+    "./structures": "./src/tables/structures.ts",
+    "./write_logging": "./src/tables/tableGeneric/write_logging.ts",
+    "./table_fetch": "./src/tables/tableGeneric/table_fetch.ts",
+    "./table_write": "./src/tables/tableGeneric/table_write.ts",
+    "./table_update": "./src/tables/tableGeneric/table_update.ts",
+    "./table_upsert": "./src/tables/tableGeneric/table_upsert.ts",
+    "./table_delete": "./src/tables/tableGeneric/table_delete.ts",
+    "./table_count": "./src/tables/tableGeneric/table_count.ts",
+    "./table_check": "./src/tables/tableGeneric/table_check.ts",
+    "./table_query": "./src/tables/tableGeneric/table_query.ts"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.13",
     "expo-router": "~58.1.1",
+    "expo-sqlite": "~58.0.20",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
@@ -27,8 +40,14 @@
     "expo": "~58.1.4",
     "expo-constants": "~58.0.13",
     "expo-router": "~58.1.1",
+    "expo-sqlite": "~58.0.20",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1"
+  },
+  "peerDependenciesMeta": {
+    "expo-sqlite": {
+      "optional": true
+    }
   }
 }
