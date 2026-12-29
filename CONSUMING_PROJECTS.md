@@ -45,7 +45,7 @@ It is native code, so the app needs a new Android build after adding it.
 | `rs7-shared-native/ScreenScroll` | default `ScreenScroll` |
 | `rs7-shared-native/UpdateBanner` | default `UpdateBanner` |
 | `rs7-shared-native/appVersion` | `appVersion`, `latestReleaseVersion`, `isNewerVersion` |
-| `rs7-shared-native/constants` | every constant below, type `AppFonts` |
+| `rs7-shared-native/constants` | every constant below, types `AppFonts`, `MyButtonSize` |
 | `rs7-shared-native/db_start` | `db_start` (needs `expo-sqlite`) |
 | `rs7-shared-native/table_fetch`, `/table_write`, `/table_update`, `/table_upsert`, `/table_delete`, `/table_count`, `/table_check`, `/table_query` | the function of that name |
 | `rs7-shared-native/fetchFiltered`, `/fetchTotalRows` | the function of that name |
@@ -78,6 +78,7 @@ The defaults live in this package. To override one, put a constant in the app's 
 | `ListBox_headingDftColor` | `#166534` | ListBox `headingColor` |
 | `ListRow_dftBackgroundColor` | `#FFF4CC` | ListRow `backgroundColor` |
 | `MyButton_dftBackgroundColor` | `#3b82f6` | MyButton `backgroundColor` |
+| `MyButton_dftSize` | padding 0 / 14, font 14, `minHeight` 36 | MyButton `size` |
 | `MyInput_dftBorderColor` | `#3b82f6` | MyInput `borderColor` |
 | `MyPaginationFooter_dftBackgroundColor` | `#fef9c3` | MyPaginationFooter `backgroundColor` |
 | `MyPopup_dftBackgroundColor` | `#ffffff` | MyPopup `backgroundColor` |
@@ -135,6 +136,10 @@ One tappable row in a ListBox.
 ### MyButton
 - `children`*: string, the button's text
 - `onPress`*; `disabled`: faded, ignores taps
+- `disabledBackgroundColor`: string, a disabled button's colour, solid instead of faded
+- `size`: `MyButtonSize`, `{ paddingVertical, paddingHorizontal, fontSize, minHeight? }`. Without
+  `minHeight` there is no minimum. This package never looks at the screen size: an app that wants
+  another size on a tablet chooses it and passes it in
 - `backgroundColor`, `fonts`
 
 ### MyInput, MyInputNumeric

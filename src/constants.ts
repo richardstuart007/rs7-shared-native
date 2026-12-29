@@ -28,6 +28,7 @@
 //
 //    MyButton_dftBackgroundColor — blue: the button
 //    MyButton_minHeight          — its height, unless large text needs more
+//    MyButton_dftSize            — its padding, font size and minimum height
 //
 //    MyConfirmDialog_warningColor   — red: the line under the title
 //    MyConfirmDialog_yesButtonColor — red: the "Yes" button
@@ -76,6 +77,13 @@ export const App_dftFonts: AppFonts = {
   boldItalic: 'SourceSans3_700Bold_Italic'
 }
 
+export type MyButtonSize = {
+  paddingVertical: number
+  paddingHorizontal: number
+  fontSize: number
+  minHeight?: number
+}
+
 //
 //  AppBar
 //
@@ -109,6 +117,12 @@ export const ListRow_dftBackgroundColor = '#FFF4CC'
 //
 export const MyButton_dftBackgroundColor = '#3b82f6'
 export const MyButton_minHeight = 36
+export const MyButton_dftSize: MyButtonSize = {
+  paddingVertical: 0,
+  paddingHorizontal: 14,
+  fontSize: 14,
+  minHeight: MyButton_minHeight
+}
 
 //
 //  MyConfirmDialog
