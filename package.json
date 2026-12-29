@@ -1,0 +1,34 @@
+{
+  "name": "rs7-shared-native",
+  "version": "1.0.1",
+  "description": "Shared package for the rs7 native apps (Expo / React Native)",
+  "private": true,
+  "exports": {
+    "./constants": "./src/constants.ts",
+    "./appVersion": "./src/appVersion.ts",
+    "./AppBar": "./src/components/AppBar.tsx",
+    "./BlueBox": "./src/components/BlueBox.tsx",
+    "./ListBox": "./src/components/ListBox.tsx",
+    "./ListRow": "./src/components/ListRow.tsx",
+    "./ScreenScroll": "./src/components/ScreenScroll.tsx",
+    "./UpdateBanner": "./src/components/UpdateBanner.tsx"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "expo": "~58.1.4",
+    "expo-constants": "~58.0.13",
+    "expo-router": "~58.1.1",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "typescript": "~6.0.3"
+  },
+  "peerDependencies": {
+    "expo": "~58.1.4",
+    "expo-constants": "~58.0.13",
+    "expo-router": "~58.1.1",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1"
+  }
+}
