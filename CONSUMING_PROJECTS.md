@@ -28,6 +28,13 @@ npx expo install expo-sqlite
 
 It is native code, so the app needs a new Android build after adding it.
 
+Only an app that downloads files with `file_download` also installs `expo-file-system` (an optional
+peer, native code too):
+
+```
+npx expo install expo-file-system
+```
+
 ## Imports
 
 | Import | Export |
@@ -54,6 +61,7 @@ It is native code, so the app needs a new Android build after adding it.
 | `rs7-shared-native/db_attach`, `/db_detach`, `/db_isAttached` | the function of that name |
 | `rs7-shared-native/table_fetch`, `/table_fetch_join`, `/table_write`, `/table_update`, `/table_upsert`, `/table_delete`, `/table_count`, `/table_check`, `/table_query` | the function of that name |
 | `rs7-shared-native/fetchFiltered`, `/fetchTotalRows` | the function of that name |
+| `rs7-shared-native/file_download` | `file_download` (needs `expo-file-system`) |
 | `rs7-shared-native/write_logging` | `write_logging` |
 | `rs7-shared-native/structures` | types `TableResult`, `Filter`, `JoinParams`, `ColumnValuePair`, `WriteColumnValuePair`, `Comparison_operator`, `TableColumnValuePairs`, `SchemaStep`, `WriteLoggingProps`, `table_Logging` |
 
@@ -437,6 +445,42 @@ The first two return a `TableResult<null>` and never throw.
 - `LIKE` ignores upper/lower case (A–Z).
 - `table_query` takes SQLite's SQL: no `ILIKE`, `::` casts or `ANY()`, and give a computed column an
   `AS` name.
+
+## Downloading a file: file_download
+
+Downloads a file from the web straight to the phone's storage, never into memory.
+
+```ts
+const newFile = new File(Paths.document, 'games-new.db')
+const result = await file_download({
+  url: SNAPSHOT_URL,
+  destination: newFile,
+  timeoutMs: SNAPSHOT_FETCH_TIMEOUT_MS,
+  maxBytes: SNAPSHOT_MAXBYTES,
+  errorMessage: 'The games could not be downloaded. Check your internet connection and try again.',
+  caller: 'snapshotRemote',
+  onProgress: showProgress
+})
+if (!result.ok) setMessage(result.error ?? '')
+```
+
+- `url`*, `caller`*; `destination`*: an `expo-file-system` `File`, replaced if it is there. Its folder
+  must exist
+- `timeoutMs`*, `maxBytes`*: no defaults. Choose them for the app's file, as constants, with room for it
+  to grow
+- `errorMessage`*: what `error` says when the download fails: no connection, a wrong address, or
+  `timeoutMs` passed
+- `onProgress({ bytesWritten, totalBytes })`: called up to about 10 times a second; make your own text
+  from it. `totalBytes` is -1 when the server doesn't give the size
+
+It returns a `TableResult<null>` and never throws. The real reason for a failure is in the log.
+
+- **A file over `maxBytes`** is stopped as soon as that is known. `error` is then "The file is too large."
+- **After a failure nothing is left behind.** The download goes to `<destination>.part` and is moved into
+  place only when complete, so a file already at the destination is kept.
+- **Still, don't download over a file in use.** The move deletes the old file first, so if the move itself
+  fails the old file may be gone. And a database must be detached before its file is replaced.
+- **Check the contents yourself** before using the file: a wrong page can download without an error.
 
 ## Logging: write_logging
 

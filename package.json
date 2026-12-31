@@ -1,6 +1,6 @@
 {
   "name": "rs7-shared-native",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Shared package for the rs7 native apps (Expo / React Native)",
   "private": true,
   "exports": {
@@ -32,6 +32,7 @@
     "./db_attach": "./src/tables/db_attach.ts",
     "./db_detach": "./src/tables/db_detach.ts",
     "./db_isAttached": "./src/tables/db_isAttached.ts",
+    "./file_download": "./src/files/file_download.ts",
     "./structures": "./src/tables/structures.ts",
     "./write_logging": "./src/tables/tableGeneric/write_logging.ts",
     "./fetchFiltered": "./src/tables/tableGeneric/table_pages/fetchFiltered.ts",
@@ -50,6 +51,7 @@
     "@types/react": "~19.3.0",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.13",
+    "expo-file-system": "~58.0.18",
     "expo-router": "~58.1.1",
     "expo-sqlite": "~58.0.20",
     "react": "19.3.0",
@@ -60,6 +62,7 @@
   "peerDependencies": {
     "expo": "~58.1.4",
     "expo-constants": "~58.0.13",
+    "expo-file-system": "~58.0.18",
     "expo-router": "~58.1.1",
     "expo-sqlite": "~58.0.20",
     "react": "19.3.0",
@@ -68,6 +71,9 @@
   },
   "peerDependenciesMeta": {
     "expo-sqlite": {
+      "optional": true
+    },
+    "expo-file-system": {
       "optional": true
     }
   }
