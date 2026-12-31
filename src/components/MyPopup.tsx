@@ -7,13 +7,24 @@
 //      onClose         — called by the close button and by the phone's own back button
 //      children        — the panel's content
 //      backgroundColor — the panel's colour; defaults to MyPopup_dftBackgroundColor
+//      closeOnBackdropClick — whether a tap outside the panel calls onClose too; defaults to false
+//      keyboardShouldPersistTaps — optional, passed to the ScrollView: see MyScreenScroll
 //
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's MyPopup
+//    2026-12-31 — optional closeOnBackdropClick and keyboardShouldPersistTaps
 //==============================================================================================
 
 import type { ReactNode } from 'react'
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewProps
+} from 'react-native'
 
 import {
   MyPopup_closeButtonSize,
@@ -26,15 +37,27 @@ type Props = {
   onClose: () => void
   children: ReactNode
   backgroundColor?: string
+  closeOnBackdropClick?: boolean
+  keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps']
 }
 
 export default function MyPopup(props: Props) {
-  const { isOpen, onClose, children, backgroundColor = MyPopup_dftBackgroundColor } = props
+  const {
+    isOpen,
+    onClose,
+    children,
+    backgroundColor = MyPopup_dftBackgroundColor,
+    closeOnBackdropClick = false,
+    keyboardShouldPersistTaps
+  } = props
   const panelStyle = [styles.panel, { backgroundColor }]
 
   return (
     <Modal visible={isOpen} transparent animationType='fade' onRequestClose={onClose}>
       <View style={styles.overlay}>
+        {closeOnBackdropClick && (
+          <Pressable onPress={onClose} accessible={false} style={styles.backdrop} />
+        )}
         <View style={panelStyle}>
           <Pressable
             onPress={onClose}
@@ -46,7 +69,11 @@ export default function MyPopup(props: Props) {
               ×
             </Text>
           </Pressable>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+          >
             {children}
           </ScrollView>
         </View>
@@ -63,6 +90,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: MyPopup_overlayColor
   },
+  backdrop: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
   panel: { width: '100%', maxHeight: '85%', borderRadius: 8 },
   close: {
     alignSelf: 'flex-end',

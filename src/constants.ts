@@ -34,7 +34,25 @@
 //    MyConfirmDialog_yesButtonColor — red: the "Yes" button
 //
 //    MyInput_dftBorderColor — blue: the outline
-//    MyInput_height         — its height
+//    MyInput_height         — its height, unless large text needs more
+//
+//    MyInputNumeric_errorBorderColor — red: the outline when the number is outside min / max
+//
+//    MyTextarea_dftRows   — the lines it has room for to start with
+//    MyTextarea_rowHeight — the height of one of them
+//
+//    MySelect_dftBorderColor — blue: the outline of MySelect and MySelectMulti
+//    MySelect_height         — height of their box, unless large text needs more
+//    MySelect_rowMinHeight   — height of a choice in their popup, to tap with a finger
+//
+//    MyToggle_dftActiveColor — blue: the switch when on
+//
+//    MyLoadingMessage_dftColor — blue: the turning circle
+//
+//    MyHelp_dftBackgroundColor — very pale blue: the popup
+//    MyHelp_color              — blue: the button and the popup's title
+//    MyHelp_size               — width and height of the button
+//    MyHelp_tapSize            — the area that takes the tap
 //
 //    MyPagination_activeColor — blue: the current page
 //    MyPagination_cellSize    — width and height of a page number or arrow; the most that fits,
@@ -135,6 +153,42 @@ export const MyConfirmDialog_yesButtonColor = '#ef4444'
 //
 export const MyInput_dftBorderColor = '#3b82f6'
 export const MyInput_height = 36
+
+//
+//  MyInputNumeric
+//
+export const MyInputNumeric_errorBorderColor = '#ef4444'
+
+//
+//  MyTextarea
+//
+export const MyTextarea_dftRows = 3
+export const MyTextarea_rowHeight = 20
+
+//
+//  MySelect, MySelectMulti
+//
+export const MySelect_dftBorderColor = '#3b82f6'
+export const MySelect_height = 36
+export const MySelect_rowMinHeight = 44
+
+//
+//  MyToggle
+//
+export const MyToggle_dftActiveColor = '#2563eb'
+
+//
+//  MyLoadingMessage
+//
+export const MyLoadingMessage_dftColor = '#2563eb'
+
+//
+//  MyHelp
+//
+export const MyHelp_dftBackgroundColor = '#eff6ff'
+export const MyHelp_color = '#2563eb'
+export const MyHelp_size = 24
+export const MyHelp_tapSize = 44
 
 //
 //  MyPagination

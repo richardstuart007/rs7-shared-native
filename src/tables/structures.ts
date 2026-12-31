@@ -10,6 +10,7 @@
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, copied from rs7-shared
 //    2026-12-30 — new type Filter, for fetchFiltered and fetchTotalRows
+//    2026-12-31 — new type JoinParams, for table_fetch_join and the paged functions
 //==============================================================================================
 
 //
@@ -55,6 +56,14 @@ export type WriteColumnValuePair = {
 export type TableColumnValuePairs = {
   table: string
   whereColumnValuePairs: ColumnValuePair[]
+}
+
+//
+//  A LEFT JOIN of table_fetch_join, fetchFiltered and fetchTotalRows
+//
+export type JoinParams = {
+  table: string
+  on: string
 }
 
 //

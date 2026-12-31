@@ -4,11 +4,12 @@
 //
 //    Parameters:
 //      table   — table name
+//      joins   — optional LEFT JOINs to add
 //      filters — WHERE filters; LIKE/NOT LIKE look for the value anywhere in the column. The
 //                other operators work as in buildWhereClause
 //
 //    Returns:
-//      fromWhere   — 'FROM table', with ' WHERE ...' if there are filters
+//      fromWhere   — 'FROM table', with any LEFT JOINs, and ' WHERE ...' if there are filters
 //      queryValues — the values for each placeholder, in order
 //
 //  2) NOTES
@@ -16,16 +17,29 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's buildSqlQuery, on buildWhereClause and without joins
+//    2026-12-31 — joins added
 //==============================================================================================
 
-import type { Filter } from '../../structures'
+import type { Filter, JoinParams } from '../../structures'
 import { buildWhereClause } from '../buildWhereClause'
 
-export function buildSqlQuery({ table, filters }: { table: string; filters: Filter[] }): {
+export function buildSqlQuery({
+  table,
+  joins = [],
+  filters
+}: {
+  table: string
+  joins?: JoinParams[]
+  filters: Filter[]
+}): {
   fromWhere: string
   queryValues: (string | number)[]
 } {
-  if (filters.length === 0) return { fromWhere: `FROM ${table}`, queryValues: [] }
+  const joinSql = joins
+    .map(({ table: joinTable, on }) => ` LEFT JOIN ${joinTable} ON ${on}`)
+    .join('')
+  const from = `FROM ${table}${joinSql}`
+  if (filters.length === 0) return { fromWhere: from, queryValues: [] }
 
   const whereColumnValuePairs = filters.map(filter => {
     const isLike = filter.operator === 'LIKE' || filter.operator === 'NOT LIKE'
@@ -33,5 +47,5 @@ export function buildSqlQuery({ table, filters }: { table: string; filters: Filt
     return { ...filter, value }
   })
   const { whereClause, values } = buildWhereClause(whereColumnValuePairs)
-  return { fromWhere: `FROM ${table} WHERE ${whereClause}`, queryValues: values }
+  return { fromWhere: `${from} WHERE ${whereClause}`, queryValues: values }
 }

@@ -13,6 +13,7 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's OwnerPage, without persistKey
+//    2026-12-31 — buttons and rows work on the first tap while the keyboard is open
 //==============================================================================================
 
 import { useState, type ReactNode } from 'react'
@@ -36,7 +37,7 @@ export default function OwnerPage({ tabs, fonts = App_dftFonts }: Props) {
   const activeContent = tabs.find(({ label }) => label === activeTab)?.content
 
   return (
-    <MyScreenScroll>
+    <MyScreenScroll keyboardShouldPersistTaps='handled'>
       <View style={styles.tabBar}>
         {tabItems.map(({ label, isActive }) => (
           <MyTab key={label} active={isActive} onPress={() => setActiveTab(label)} fonts={fonts}>

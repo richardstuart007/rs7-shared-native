@@ -4,6 +4,7 @@
 //
 //    Parameters:
 //      table           — table name
+//      joins           — optional LEFT JOINs, each { table, on }
 //      filters         — optional WHERE filters (column/operator/value); LIKE looks for the value
 //                        anywhere in the column
 //      orderBy         — optional ORDER BY clause
@@ -22,16 +23,18 @@
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's fetchFiltered, without its cache, joins and
 //                 distinctColumns; noLog added
+//    2026-12-31 — joins added
 //==============================================================================================
 
 import { sql } from '../../db'
-import type { Filter, TableResult } from '../../structures'
+import type { Filter, JoinParams, TableResult } from '../../structures'
 import { buildSql_Readable } from '../buildSql_Readable'
 import { write_logging } from '../write_logging'
 import { buildSqlQuery } from './buildSqlQuery'
 
 export type fetchFiltered_Props = {
   table: string
+  joins?: JoinParams[]
   filters?: Filter[]
   orderBy?: string
   limit?: number
@@ -51,6 +54,7 @@ const NO_LIMIT = -1
 
 export async function fetchFiltered({
   table,
+  joins = [],
   filters = [],
   orderBy,
   limit,
@@ -66,7 +70,7 @@ export async function fetchFiltered({
     //
     //  Build the SQL with placeholders
     //
-    const { fromWhere, queryValues } = buildSqlQuery({ table, filters })
+    const { fromWhere, queryValues } = buildSqlQuery({ table, joins, filters })
     values = queryValues
     sqlQuery = `SELECT * ${fromWhere}`
     if (orderBy) sqlQuery += ` ORDER BY ${orderBy}`

@@ -4,6 +4,7 @@
 //
 //    Parameters:
 //      table           — table name
+//      joins           — optional LEFT JOINs, each { table, on }
 //      filters         — optional WHERE filters, the same ones given to fetchFiltered
 //      caller          — logging caller identity
 //      noLog           — suppresses the query-level trace log; defaults to false
@@ -16,16 +17,18 @@
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's fetchTotalRows, without its cache, joins and
 //                 distinctColumns; noLog added
+//    2026-12-31 — joins added
 //==============================================================================================
 
 import { sql } from '../../db'
-import type { Filter, TableResult } from '../../structures'
+import type { Filter, JoinParams, TableResult } from '../../structures'
 import { buildSql_Readable } from '../buildSql_Readable'
 import { write_logging } from '../write_logging'
 import { buildSqlQuery } from './buildSqlQuery'
 
 export type fetchTotalRows_Props = {
   table: string
+  joins?: JoinParams[]
   filters?: Filter[]
   caller: string
   noLog?: boolean
@@ -38,6 +41,7 @@ const functionName = 'fetchTotalRows'
 
 export async function fetchTotalRows({
   table,
+  joins = [],
   filters = [],
   caller,
   noLog = false,
@@ -47,7 +51,7 @@ export async function fetchTotalRows({
   let sqlQuery = ''
   let values: (string | number)[] = []
   try {
-    const { fromWhere, queryValues } = buildSqlQuery({ table, filters })
+    const { fromWhere, queryValues } = buildSqlQuery({ table, joins, filters })
     values = queryValues
     sqlQuery = `SELECT COUNT(*) AS count ${fromWhere}`
     //

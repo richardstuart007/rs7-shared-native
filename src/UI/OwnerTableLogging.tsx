@@ -14,6 +14,7 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's OwnerTableLogging; a list instead of a table, no DbKey
+//    2026-12-31 — the filters start closed; their heading shows how many are in use
 //==============================================================================================
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -108,6 +109,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
     return () => clearTimeout(handler)
   }, [filtersKey, currentPage, rowsPerPage])
 
+  const filtersHeading = filters.length === 0 ? 'Filters' : `Filters (${filters.length})`
   const showMessage = message !== ''
   const showNoRows = loggingRows.length === 0
   const popupOpen = popup !== null
@@ -143,7 +145,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
         </MyButton>
       </View>
 
-      <MyListBox heading='Filters' fonts={fonts}>
+      <MyListBox heading={filtersHeading} collapsible defaultOpen={false} fonts={fonts}>
         <View style={styles.filters}>
           <FilterField label='Severity' fonts={fonts}>
             <MyInput

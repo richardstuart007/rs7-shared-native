@@ -36,7 +36,11 @@ It is native code, so the app needs a new Android build after adding it.
 | `rs7-shared-native/MyBlueBox` | default `MyBlueBox` |
 | `rs7-shared-native/MyListBox` | default `MyListBox` |
 | `rs7-shared-native/MyListRow` | default `MyListRow`, type `MyListRowResult` |
-| `rs7-shared-native/MyButton`, `/MyInput`, `/MyInputNumeric`, `/MyTab` | the component of that name |
+| `rs7-shared-native/MyButton`, `/MyInput`, `/MyInputNumeric`, `/MyTab`, `/MyTextarea`, `/MyToggle`, `/MyLoadingMessage` | the component of that name |
+| `rs7-shared-native/MySelect` | default `MySelect`, type `MySelectOption` |
+| `rs7-shared-native/MySelectMulti` | default `MySelectMulti` |
+| `rs7-shared-native/isSelectionFiltering` | `isSelectionFiltering`, `serializeSelection`, `SELECTION_ALL` |
+| `rs7-shared-native/MyHelp` | `MyHelp`, type `HelpItem` |
 | `rs7-shared-native/MyConfirmDialog` | `MyConfirmDialog`, type `ConfirmDialogInt` |
 | `rs7-shared-native/MyPaginationFooter` | default `MyPaginationFooter` |
 | `rs7-shared-native/MyPopup` | default `MyPopup` |
@@ -48,10 +52,10 @@ It is native code, so the app needs a new Android build after adding it.
 | `rs7-shared-native/constants` | every constant below, types `AppFonts`, `MyButtonSize` |
 | `rs7-shared-native/db_start` | `db_start` (needs `expo-sqlite`) |
 | `rs7-shared-native/db_attach`, `/db_detach`, `/db_isAttached` | the function of that name |
-| `rs7-shared-native/table_fetch`, `/table_write`, `/table_update`, `/table_upsert`, `/table_delete`, `/table_count`, `/table_check`, `/table_query` | the function of that name |
+| `rs7-shared-native/table_fetch`, `/table_fetch_join`, `/table_write`, `/table_update`, `/table_upsert`, `/table_delete`, `/table_count`, `/table_check`, `/table_query` | the function of that name |
 | `rs7-shared-native/fetchFiltered`, `/fetchTotalRows` | the function of that name |
 | `rs7-shared-native/write_logging` | `write_logging` |
-| `rs7-shared-native/structures` | types `TableResult`, `Filter`, `ColumnValuePair`, `WriteColumnValuePair`, `Comparison_operator`, `TableColumnValuePairs`, `SchemaStep`, `WriteLoggingProps`, `table_Logging` |
+| `rs7-shared-native/structures` | types `TableResult`, `Filter`, `JoinParams`, `ColumnValuePair`, `WriteColumnValuePair`, `Comparison_operator`, `TableColumnValuePairs`, `SchemaStep`, `WriteLoggingProps`, `table_Logging` |
 
 ## Constants and overrides
 
@@ -80,7 +84,12 @@ The defaults live in this package. To override one, put a constant in the app's 
 | `MyListRow_dftBackgroundColor` | `#FFF4CC` | MyListRow `backgroundColor` |
 | `MyButton_dftBackgroundColor` | `#3b82f6` | MyButton `backgroundColor` |
 | `MyButton_dftSize` | padding 0 / 14, font 14, `minHeight` 36 | MyButton `size` |
-| `MyInput_dftBorderColor` | `#3b82f6` | MyInput `borderColor` |
+| `MyInput_dftBorderColor` | `#3b82f6` | MyInput, MyTextarea `borderColor` |
+| `MyTextarea_dftRows` | 3 | MyTextarea `rows` |
+| `MySelect_dftBorderColor` | `#3b82f6` | MySelect, MySelectMulti `borderColor` |
+| `MyToggle_dftActiveColor` | `#2563eb` | MyToggle `activeColor` |
+| `MyLoadingMessage_dftColor` | `#2563eb` | MyLoadingMessage `color` |
+| `MyHelp_dftBackgroundColor` | `#eff6ff` | MyHelp `backgroundColor` |
 | `MyPaginationFooter_dftBackgroundColor` | `#fef9c3` | MyPaginationFooter `backgroundColor` |
 | `MyPopup_dftBackgroundColor` | `#ffffff` | MyPopup `backgroundColor` |
 | `MyTab_dftActiveColor` | `#2563eb` | MyTab `activeColor` |
@@ -123,6 +132,9 @@ Outlined box around a list of rows.
 
 - `children`*: the rows
 - `heading`: string, bold title at the top
+- `collapsible`: tapping the heading closes and opens the box; needs a `heading`. `defaultOpen`: true
+  unless changed. Closing removes the rows from the screen, so keep what the user types in the screen's
+  own state
 - `borderColor`, `backgroundColor`, `headingColor`, `fonts`
 
 ### MyListRow
@@ -143,16 +155,72 @@ One row in a MyListBox, tappable when given `onPress`.
   another size on a tablet chooses it and passes it in
 - `backgroundColor`, `fonts`
 
-### MyInput, MyInputNumeric
+### MyInput, MyInputNumeric, MyTextarea
 - MyInput: `value`* string, `onChangeText`*
-- MyInputNumeric: `value`* number or `''`, `onChange`* gives a number, or null when emptied. Whole
-  numbers from 0 only
-- Both: every other `TextInput` prop except `style`; `borderColor`, `fonts`
+- MyInputNumeric: `value`* number or `''`, `onChange`* gives a number, or null when emptied. 0 or more
+  - `decimals`: the most digits after the point, and how many are shown when not typing. Without it,
+    whole numbers only
+  - `min`, `max`: outside them the outline is red, but the number is still passed on. **Check them
+    again when saving**
+- MyTextarea, for several lines: `value`* string, `onChangeText`*, `rows` (starting height). It grows
+  with the text
+- All: `disabled`, and every other `TextInput` prop except `style`; `borderColor`, `fonts`
+- **On a page with inputs, pass `keyboardShouldPersistTaps='handled'`** to its MyScreenScroll or MyPopup.
+  Otherwise the first tap on a button only closes the keyboard
+
+### MySelect
+A dropdown for one choice. The choices open in a popup.
+
+- `options`*: strings, or `{ value, label }`; `value`* string; `onChange`* gives the value chosen
+- `label`: text above the box
+- `includeBlank`: adds a blank choice, value `''`
+- `searchEnabled`: a search box above the choices, for long lists
+- `disabled`, `borderColor`, `fonts`
+
+### MySelectMulti
+A dropdown for several choices. Stays open while choosing, and passes on each tap at once.
+
+- `options`*: as MySelect; `selected`* string[]; `onChange`* gives all the values now selected
+- `selectAllLabel`: 'All' unless changed
+- `label`, `searchEnabled`, `disabled`, `borderColor`, `fonts`: as MySelect
+
+Nothing selected and everything selected both show "All" and mean "don't filter". Decide with
+`isSelectionFiltering`, not your own check:
+
+```ts
+if (isSelectionFiltering(clubs, clubOptions.length)) {
+  filters.push({ column: 'pl_club', operator: 'IN', value: clubs })
+}
+```
+
+To save a selection, save `serializeSelection(selected, options.length)`. It gives `SELECTION_ALL` for
+"everything", so an option added later is included when you turn that back into the full list.
+
+### MyToggle
+An on/off switch.
+
+- `value`* boolean, `onChange`* gives the new value
+- `label`: text at the left; tapping it works too. Give one: it is also what a screen reader says
+- `disabled`, `activeColor`, `fonts`
+
+### MyLoadingMessage
+A turning circle with text.
+
+- `message1`: above it, 'Please wait...' unless changed; `message2`: below it
+- `color`, `fonts`
+
+### MyHelp
+A small "?" button that opens an explanation in a popup.
+
+- `title`: heading in the popup
+- `text`: plain text, or `items`: `HelpItem[]`, `{ heading, body }`. `text` is used if both are given
+- `label`: the button's text, '?' unless changed
+- `backgroundColor`, `fonts`
 
 ### MyTab
 One tab or choice of a set. The caller holds which is active.
 
-- `children`*: string; `onPress`*; `active`: boolean
+- `children`*: string; `onPress`*; `active`: boolean; `disabled`: faded, ignores taps
 - `variant`: `'underline'` (default) for page tabs, `'pill'` for a small choice
 - `activeColor`, `fonts`
 
@@ -161,13 +229,16 @@ Panel over the screen, with a close button. Its content scrolls.
 
 - `isOpen`*, `children`*
 - `onClose`*: also called by the phone's back button
+- `closeOnBackdropClick`: a tap outside the panel closes it too; off by default
+- `keyboardShouldPersistTaps`: pass `'handled'` if it holds inputs
 - `backgroundColor`
 
 ### MyConfirmDialog
 No / Yes question.
 
-- `confirmDialog`*: `ConfirmDialogInt`, `{ isOpen, title, subTitle, onConfirm }`. `onConfirm` must
-  close the dialog itself
+- `confirmDialog`*: `ConfirmDialogInt`, `{ isOpen, title, subTitle, onConfirm }`, and
+  optional `line1` to `line6` for details. `onConfirm` must close the dialog itself: **close it first,
+  then do the work**, or a second tap on "Yes" runs it again
 - `setConfirmDialog`*: the state's setter; `fonts`
 
 ### MyPaginationFooter
@@ -182,6 +253,8 @@ The scrolling page a screen is built on. Keeps the last item clear of the phone'
 
 - `children`*: the content
 - `gap`: number, space between items
+- `keyboardShouldPersistTaps`: pass `'handled'` on a page with inputs, so a button works on the first
+  tap while the keyboard is open
 - `ref`: `Ref<ScrollViewInstance>`, for screens that scroll themselves
 
 ### MyUpdateBanner
@@ -224,6 +297,7 @@ function openOwner(): void {
   shows or does anything a user must not.
 - `OwnerPage` scrolls by itself: don't wrap it, or a tab's content, in `MyScreenScroll`.
 - If the app has its own `fonts`, pass them to both components.
+- The log's filters start closed: tap **Filters** to open them. The heading shows how many are in use.
 - **Truncate Logging** empties `xlg_logging` after a confirmation. The user approved this for that
   table only.
 - Many entries just say `DB_SQL`, the trace of one query, in the test build only. Tap one for its SQL.
@@ -293,8 +367,9 @@ and never throws. `?` marks optional parameters; all take an object except `tabl
 | Function | Parameters | `data` |
 |---|---|---|
 | `table_fetch` | `caller, table, whereColumnValuePairs?, orderBy?, distinct?, columns?, limit?` | the rows |
-| `fetchFiltered` | `caller, table, filters?, orderBy?, limit?, offset?` | one page of rows |
-| `fetchTotalRows` | `caller, table, filters?` | the number of rows on all pages |
+| `table_fetch_join` | as `table_fetch`, and `joins?` | the rows |
+| `fetchFiltered` | `caller, table, joins?, filters?, orderBy?, limit?, offset?` | one page of rows |
+| `fetchTotalRows` | `caller, table, joins?, filters?` | the number of rows on all pages |
 | `table_write` | `caller, table, columnValuePairs, conflictColumn?` | the inserted row; `[]` if it already existed |
 | `table_update` | `caller, table, columnValuePairs, whereColumnValuePairs` (equality only) | the updated rows |
 | `table_upsert` | `caller, table, columnValuePairs, conflictColumns, updateColumns?` | the inserted or updated row |
@@ -305,9 +380,12 @@ and never throws. `?` marks optional parameters; all take an object except `tabl
 
 - `conflictColumn` and `conflictColumns` need a UNIQUE index or primary key on those columns.
 - `table_delete` with no conditions deletes every row. An empty `NOT IN` list is refused.
-- `fetchFiltered` and `fetchTotalRows` are for paged lists: give both the same `filters`. Their `LIKE`
+- `fetchFiltered` and `fetchTotalRows` are for paged lists: give both the same `joins` and
+  `filters`. Their `LIKE`
   finds the value anywhere in the column; `table_fetch`'s needs its own `%`. Unlike rs7-shared they
-  take no `joins` or `distinctColumns`.
+  take no `distinctColumns`.
+- `joins` is a list of LEFT JOINs, `{ table, on }`, e.g.
+  `[{ table: 'tpl_players', on: 'pl_plid = gm_plid' }]`.
 - Use `table_query` only when no other function fits. Placeholders are `$1`, `$2`…, one statement
   per call.
 
