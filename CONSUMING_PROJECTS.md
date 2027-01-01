@@ -190,6 +190,9 @@ A dropdown for several choices. Stays open while choosing, and passes on each ta
 
 - `options`*: as MySelect; `selected`* string[]; `onChange`* gives all the values now selected
 - `selectAllLabel`: 'All' unless changed
+- `untickFromAll`: for a "what to show" list, e.g. which columns are shown. When everything (or nothing)
+  is selected, every option shows ticked and a tap removes just that one. The last ticked one can't be
+  unticked. Off unless given: a tap then leaves only that option
 - `label`, `searchEnabled`, `disabled`, `borderColor`, `fonts`: as MySelect
 
 Nothing selected and everything selected both show "All" and mean "don't filter". Decide with
