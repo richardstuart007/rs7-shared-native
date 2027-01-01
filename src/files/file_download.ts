@@ -18,8 +18,8 @@
 //      large." for a file over maxBytes. The real reason is logged. Never throws.
 //
 //  2) NOTES
-//    This is the only file that imports expo-file-system, so an app that doesn't call
-//    file_download doesn't need it.
+//    Only this file and useHiddenColumns.ts import expo-file-system, so an app that uses neither
+//    doesn't need it.
 //    The download goes to <destination>.part, which is moved into place only when complete. After
 //    a failure the .part file is deleted and a file already at the destination is as it was. The
 //    exception: the move deletes the old file first, so if the move itself fails, the old file may

@@ -30,6 +30,9 @@
 //    MyButton_minHeight          — its height, unless large text needs more
 //    MyButton_dftSize            — its padding, font size and minimum height
 //
+//    MyColumnPicker_highlightDftColor — light blue: behind a column whose filter is set. Use it
+//                                       behind the table's own filter box too, so they match
+//
 //    MyConfirmDialog_warningColor   — red: the line under the title
 //    MyConfirmDialog_yesButtonColor — red: the "Yes" button
 //
@@ -141,6 +144,11 @@ export const MyButton_dftSize: MyButtonSize = {
   fontSize: 14,
   minHeight: MyButton_minHeight
 }
+
+//
+//  MyColumnPicker
+//
+export const MyColumnPicker_highlightDftColor = '#BFDBFE'
 
 //
 //  MyConfirmDialog

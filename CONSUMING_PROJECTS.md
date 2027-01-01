@@ -28,8 +28,8 @@ npx expo install expo-sqlite
 
 It is native code, so the app needs a new Android build after adding it.
 
-Only an app that downloads files with `file_download` also installs `expo-file-system` (an optional
-peer, native code too):
+Only an app that uses `file_download` or `useHiddenColumns` also installs `expo-file-system` (an
+optional peer, native code too):
 
 ```
 npx expo install expo-file-system
@@ -47,6 +47,8 @@ npx expo install expo-file-system
 | `rs7-shared-native/MySelect` | default `MySelect`, type `MySelectOption` |
 | `rs7-shared-native/MySelectMulti` | default `MySelectMulti` |
 | `rs7-shared-native/isSelectionFiltering` | `isSelectionFiltering`, `serializeSelection`, `SELECTION_ALL` |
+| `rs7-shared-native/MyColumnPicker` | default `MyColumnPicker`, type `ColumnPickerItem` |
+| `rs7-shared-native/useHiddenColumns` | `useHiddenColumns` (needs `expo-file-system`) |
 | `rs7-shared-native/MyHelp` | `MyHelp`, type `HelpItem` |
 | `rs7-shared-native/MyConfirmDialog` | `MyConfirmDialog`, type `ConfirmDialogInt` |
 | `rs7-shared-native/MyPaginationFooter` | default `MyPaginationFooter` |
@@ -92,6 +94,7 @@ The defaults live in this package. To override one, put a constant in the app's 
 | `MyListRow_dftBackgroundColor` | `#FFF4CC` | MyListRow `backgroundColor` |
 | `MyButton_dftBackgroundColor` | `#3b82f6` | MyButton `backgroundColor` |
 | `MyButton_dftSize` | padding 0 / 14, font 14, `minHeight` 36 | MyButton `size` |
+| `MyColumnPicker_highlightDftColor` | `#BFDBFE` | MyColumnPicker `highlightColor` |
 | `MyInput_dftBorderColor` | `#3b82f6` | MyInput, MyTextarea `borderColor` |
 | `MyTextarea_dftRows` | 3 | MyTextarea `rows` |
 | `MySelect_dftBorderColor` | `#3b82f6` | MySelect, MySelectMulti `borderColor` |
@@ -192,7 +195,8 @@ A dropdown for several choices. Stays open while choosing, and passes on each ta
 - `selectAllLabel`: 'All' unless changed
 - `untickFromAll`: for a "what to show" list, e.g. which columns are shown. When everything (or nothing)
   is selected, every option shows ticked and a tap removes just that one. The last ticked one can't be
-  unticked. Off unless given: a tap then leaves only that option
+  unticked. Off unless given: a tap then leaves only that option. To choose a table's columns, use
+  [MyColumnPicker](#mycolumnpicker-usehiddencolumns) instead
 - `label`, `searchEnabled`, `disabled`, `borderColor`, `fonts`: as MySelect
 
 Nothing selected and everything selected both show "All" and mean "don't filter". Decide with
@@ -206,6 +210,54 @@ if (isSelectionFiltering(clubs, clubOptions.length)) {
 
 To save a selection, save `serializeSelection(selected, options.length)`. It gives `SELECTION_ALL` for
 "everything", so an option added later is included when you turn that back into the full list.
+
+### MyColumnPicker, useHiddenColumns
+Lets the user choose which columns a table shows. MyColumnPicker is a "Columns" button that opens a popup
+with a switch for each column and "Show all". useHiddenColumns remembers the choice after the app is
+closed.
+
+MyColumnPicker:
+
+- `columns`*: `ColumnPickerItem[]`, `{ key, label, isFiltering? }`, in the table's order. The app works
+  out `isFiltering`: `isSelectionFiltering` for a MySelectMulti, its own check for text or one choice
+- `hiddenKeys`*: string[]; `onChange`* gives all the keys to hide, on each tap
+- `highlightColor`, `fonts`
+
+`useHiddenColumns(storageKey)` returns `{ hiddenKeys, setHiddenKeys, loaded }`:
+
+- `storageKey`: one per table, a constant starting with `rs7_` and the app's code. It is also a file
+  name: letters, digits, `_`, `-` and `.` only
+- `loaded`: false until the saved choice has been read. Don't draw the table before that, or hidden
+  columns show for a moment
+
+Draw the headings, the filter row and the body cells from **one list of columns**, so they stay lined up:
+
+```tsx
+const { hiddenKeys, setHiddenKeys, loaded } = useHiddenColumns(PLAYERS_COLUMNS_KEY)
+
+const pickerColumns = PLAYER_COLUMNS.map(column => ({
+  key: column.key,
+  label: column.label,
+  isFiltering: filteringKeys.includes(column.key)
+}))
+const shownColumns = PLAYER_COLUMNS.filter(column => !hiddenKeys.includes(column.key))
+
+return (
+  <>
+    <MyColumnPicker columns={pickerColumns} hiddenKeys={hiddenKeys} onChange={setHiddenKeys} />
+    {loaded && <PlayersTable columns={shownColumns} rows={players} />}
+  </>
+)
+```
+
+- **Put the button outside the table.** Every column can be hidden, and the button brings them back.
+- **A hidden column's filter stays on.** The popup marks that column "filter on", and the button says
+  "Columns · 1 hidden filter on". Otherwise it says "Columns", or "Columns · 3 hidden".
+- If the column that takes the spare width is hidden, give that width to the last one shown.
+- Use `MyColumnPicker_highlightDftColor` behind the table's own filter boxes, so both match.
+- The hidden keys are saved, so a column added later shows. Don't reuse or rename a column's `key`.
+- **Not MySelectMulti for this**, even with `untickFromAll`: it can't hide the last column, and has no
+  filter mark.
 
 ### MyToggle
 An on/off switch.

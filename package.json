@@ -1,6 +1,6 @@
 {
   "name": "rs7-shared-native",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Shared package for the rs7 native apps (Expo / React Native)",
   "private": true,
   "exports": {
@@ -11,6 +11,8 @@
     "./MyListBox": "./src/components/MyListBox.tsx",
     "./MyListRow": "./src/components/MyListRow.tsx",
     "./MyButton": "./src/components/MyButton.tsx",
+    "./MyColumnPicker": "./src/components/MyColumnPicker.tsx",
+    "./useHiddenColumns": "./src/components/useHiddenColumns.ts",
     "./MyConfirmDialog": "./src/components/MyConfirmDialog.tsx",
     "./MyInput": "./src/components/MyInput.tsx",
     "./MyInputNumeric": "./src/components/MyInputNumeric.tsx",
