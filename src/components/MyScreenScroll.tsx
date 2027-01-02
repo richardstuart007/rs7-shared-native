@@ -8,6 +8,7 @@
 //    Parameters:
 //      children — the screen's content
 //      gap      — space between items; defaults to MyScreenScroll_dftGap
+//      padding  — space around the content; defaults to MyScreenScroll_padding
 //      ref      — optional, for screens that scroll themselves
 //      keyboardShouldPersistTaps — optional, passed to the ScrollView. Left out, the first tap with
 //                 the keyboard open only closes it; 'handled' lets that tap work a button
@@ -21,6 +22,7 @@
 //    2026-12-29 — new, from the native apps' own copies
 //    2026-12-30 — renamed from ScreenScroll: shared components start with My
 //    2026-12-31 — optional keyboardShouldPersistTaps
+//    2027-01-02 — optional padding
 //==============================================================================================
 
 import type { ReactNode, Ref } from 'react'
@@ -32,18 +34,25 @@ import { MyScreenScroll_dftGap, MyScreenScroll_padding } from '../constants'
 type Props = {
   children: ReactNode
   gap?: number
+  padding?: number
   ref?: Ref<ScrollViewInstance>
   keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps']
 }
 
 export default function MyScreenScroll(props: Props) {
-  const { children, gap = MyScreenScroll_dftGap, ref, keyboardShouldPersistTaps } = props
+  const {
+    children,
+    gap = MyScreenScroll_dftGap,
+    padding = MyScreenScroll_padding,
+    ref,
+    keyboardShouldPersistTaps
+  } = props
   const insets = useSafeAreaInsets()
 
   const contentStyle = {
-    padding: MyScreenScroll_padding,
+    padding,
     gap,
-    paddingBottom: MyScreenScroll_padding + insets.bottom
+    paddingBottom: padding + insets.bottom
   }
 
   return (

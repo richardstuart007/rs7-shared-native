@@ -15,6 +15,9 @@
 //      disabled      — fades the box and ignores taps; defaults to false
 //      searchEnabled — shows a search box above the choices; defaults to false
 //      borderColor   — the outline; defaults to MySelect_dftBorderColor
+//      height, fontSize, textColor, backgroundColor, labelFontSize, labelColor,
+//      popupBackgroundColor — its look: see MySelectStyle. MySelect and MySelectMulti give the
+//                      defaults
 //      fonts         — the font names; defaults to App_dftFonts
 //
 //  2) NOTES
@@ -23,6 +26,7 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-31 — new
+//    2027-01-02 — the look (MySelectStyle) comes from MySelect and MySelectMulti
 //==============================================================================================
 
 import { useState } from 'react'
@@ -31,7 +35,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import {
   App_dftFonts,
   MySelect_dftBorderColor,
-  MySelect_height,
   MySelect_rowMinHeight,
   type AppFonts
 } from '../constants'
@@ -42,13 +45,28 @@ export type MySelectOption = string | { value: string; label: string }
 
 type NormalizedOption = { value: string; label: string }
 
+//
+//  The look of the two dropdowns: the box (height is a minimum), the choices, which share its text
+//  size and colour, the label above it, and the popup
+//
+export type MySelectStyle = {
+  height: number
+  fontSize: number
+  textColor: string
+  backgroundColor: string
+  labelFontSize: number
+  labelColor: string
+  popupBackgroundColor: string
+}
+
 type TopRow = {
   label: string
   isSelected: boolean
+  borderColor: string
   onPress: () => void
 }
 
-type Props = {
+type Props = MySelectStyle & {
   label?: string
   displayText: string
   options: NormalizedOption[]
@@ -74,6 +92,13 @@ export default function MySelectBox(props: Props) {
     disabled = false,
     searchEnabled = false,
     borderColor = MySelect_dftBorderColor,
+    height,
+    fontSize,
+    textColor,
+    backgroundColor,
+    labelFontSize,
+    labelColor,
+    popupBackgroundColor,
     fonts = App_dftFonts
   } = props
   const [isOpen, setIsOpen] = useState(false)
@@ -89,10 +114,15 @@ export default function MySelectBox(props: Props) {
     .map(option => ({ ...option, isSelected: selected.includes(option.value) }))
   const showNoRows = rows.length === 0
 
-  const labelStyle = [styles.label, { fontFamily: fonts.bold }]
-  const boxStyle = [styles.box, { borderColor }, disabled && styles.disabled]
-  const textStyle = [styles.text, { fontFamily: fonts.regular }]
-  const noRowsStyle = [styles.noRows, { fontFamily: fonts.regular }]
+  const labelStyle = { fontFamily: fonts.bold, fontSize: labelFontSize, color: labelColor }
+  const boxStyle = [
+    styles.box,
+    { minHeight: height, borderColor, backgroundColor },
+    disabled && styles.disabled
+  ]
+  const textStyle = [styles.text, { fontFamily: fonts.regular, fontSize, color: textColor }]
+  const topRowStyle = [styles.topRow, { borderBottomColor: topRow?.borderColor }]
+  const noRowsStyle = [styles.noRows, { fontFamily: fonts.regular, fontSize }]
 
   return (
     <View style={styles.container}>
@@ -118,6 +148,7 @@ export default function MySelectBox(props: Props) {
         onClose={handleClose}
         closeOnBackdropClick
         keyboardShouldPersistTaps='handled'
+        backgroundColor={popupBackgroundColor}
       >
         {searchEnabled && (
           <MyInput
@@ -127,16 +158,19 @@ export default function MySelectBox(props: Props) {
             autoCapitalize='none'
             autoCorrect={false}
             accessibilityLabel='Search'
+            fontSize={fontSize}
             fonts={fonts}
           />
         )}
         {topRow && (
-          <View style={styles.topRow}>
+          <View style={topRowStyle}>
             <SelectRow
               label={topRow.label}
               isSelected={topRow.isSelected}
               isMulti={isMulti}
               onPress={topRow.onPress}
+              fontSize={fontSize}
+              textColor={textColor}
               fonts={fonts}
             />
           </View>
@@ -148,6 +182,8 @@ export default function MySelectBox(props: Props) {
             isSelected={row.isSelected}
             isMulti={isMulti}
             onPress={() => handleChoose(row.value)}
+            fontSize={fontSize}
+            textColor={textColor}
             fonts={fonts}
           />
         ))}
@@ -182,6 +218,7 @@ export default function MySelectBox(props: Props) {
 //    isSelected — whether it is ticked
 //    isMulti    — true draws the tick in a tick box
 //    onPress    — tap on the row
+//    fontSize, textColor — its text; the tick has the same colour
 //    fonts      — the font names
 //----------------------------------------------------------------------------------
 function SelectRow(props: {
@@ -189,16 +226,19 @@ function SelectRow(props: {
   isSelected: boolean
   isMulti: boolean
   onPress: () => void
+  fontSize: number
+  textColor: string
   fonts: AppFonts
 }) {
-  const { label, isSelected, isMulti, onPress, fonts } = props
+  const { label, isSelected, isMulti, onPress, fontSize, textColor, fonts } = props
 
   const tick = isSelected ? '✓' : ''
   const accessibilityRole = isMulti ? 'checkbox' : 'radio'
   const accessibilityLabel = label === '' ? 'None' : label
   const accessibilityState = { checked: isSelected }
   const tickStyle = [styles.tick, isMulti && styles.tickBox]
-  const textStyle = [styles.text, { fontFamily: fonts.regular }]
+  const tickTextStyle = [styles.tickText, { color: textColor }]
+  const textStyle = [styles.text, { fontFamily: fonts.regular, fontSize, color: textColor }]
 
   return (
     <Pressable
@@ -209,7 +249,7 @@ function SelectRow(props: {
       style={styles.row}
     >
       <View style={tickStyle}>
-        <Text style={styles.tickText} allowFontScaling={false}>
+        <Text style={tickTextStyle} allowFontScaling={false}>
           {tick}
         </Text>
       </View>
@@ -230,21 +270,18 @@ export function normalizeOption(option: MySelectOption): NormalizedOption {
 
 const styles = StyleSheet.create({
   container: { gap: 2 },
-  label: { fontSize: 14, color: '#000000' },
   box: {
-    minHeight: MySelect_height,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
     borderRadius: 6,
-    paddingHorizontal: 8,
-    backgroundColor: '#ffffff'
+    paddingHorizontal: 8
   },
   disabled: { opacity: 0.5 },
-  text: { flex: 1, fontSize: 14, color: '#000000' },
+  text: { flex: 1 },
   arrow: { fontSize: 16, color: '#6b7280' },
-  topRow: { borderBottomWidth: 1, borderBottomColor: '#d1d5db' },
+  topRow: { borderBottomWidth: 1 },
   row: {
     minHeight: MySelect_rowMinHeight,
     flexDirection: 'row',
@@ -253,6 +290,6 @@ const styles = StyleSheet.create({
   },
   tick: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   tickBox: { borderWidth: 1, borderRadius: 4, borderColor: '#6b7280' },
-  tickText: { fontSize: 14, lineHeight: 18, color: '#000000' },
-  noRows: { fontSize: 14, color: '#6b7280', paddingVertical: 12 }
+  tickText: { fontSize: 14, lineHeight: 18 },
+  noRows: { color: '#6b7280', paddingVertical: 12 }
 })

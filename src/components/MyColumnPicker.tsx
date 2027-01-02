@@ -10,6 +10,11 @@
 //      onChange       — called with the keys of all the columns to hide
 //      highlightColor — behind a column whose filter is set; defaults to
 //                       MyColumnPicker_highlightDftColor
+//      buttonColor, buttonSize — the "Columns" and "Show all" buttons
+//      popupBackgroundColor — the popup
+//      activeColor    — a switch when on
+//      fontSize       — the column names
+//                       These five default to the MyColumnPicker_ constant of the same name
 //      fonts          — the font names; defaults to App_dftFonts
 //
 //  2) NOTES
@@ -21,6 +26,7 @@
 //
 //  3) CHANGE HISTORY
 //    2027-01-01 — new
+//    2027-01-02 — optional buttonColor, buttonSize, popupBackgroundColor, activeColor, fontSize
 //==============================================================================================
 
 import { useState } from 'react'
@@ -28,9 +34,15 @@ import { StyleSheet, View } from 'react-native'
 
 import {
   App_dftFonts,
+  MyColumnPicker_activeColor,
+  MyColumnPicker_buttonColor,
+  MyColumnPicker_buttonSize,
+  MyColumnPicker_fontSize,
   MyColumnPicker_highlightDftColor,
+  MyColumnPicker_popupBackgroundColor,
   MySelect_rowMinHeight,
-  type AppFonts
+  type AppFonts,
+  type MyButtonSize
 } from '../constants'
 import { MyButton } from './MyButton'
 import MyPopup from './MyPopup'
@@ -47,6 +59,11 @@ type Props = {
   hiddenKeys: string[]
   onChange: (hiddenKeys: string[]) => void
   highlightColor?: string
+  buttonColor?: string
+  buttonSize?: MyButtonSize
+  popupBackgroundColor?: string
+  activeColor?: string
+  fontSize?: number
   fonts?: AppFonts
 }
 
@@ -56,6 +73,11 @@ export default function MyColumnPicker(props: Props) {
     hiddenKeys,
     onChange,
     highlightColor = MyColumnPicker_highlightDftColor,
+    buttonColor = MyColumnPicker_buttonColor,
+    buttonSize = MyColumnPicker_buttonSize,
+    popupBackgroundColor = MyColumnPicker_popupBackgroundColor,
+    activeColor = MyColumnPicker_activeColor,
+    fontSize = MyColumnPicker_fontSize,
     fonts = App_dftFonts
   } = props
 
@@ -66,12 +88,27 @@ export default function MyColumnPicker(props: Props) {
 
   return (
     <>
-      <MyButton onPress={() => setIsOpen(true)} fonts={fonts}>
+      <MyButton
+        onPress={() => setIsOpen(true)}
+        backgroundColor={buttonColor}
+        size={buttonSize}
+        fonts={fonts}
+      >
         {buttonText}
       </MyButton>
-      <MyPopup isOpen={isOpen} onClose={() => setIsOpen(false)}>
+      <MyPopup
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        backgroundColor={popupBackgroundColor}
+      >
         <View style={styles.showAll}>
-          <MyButton onPress={() => onChange([])} disabled={nothingHidden} fonts={fonts}>
+          <MyButton
+            onPress={() => onChange([])}
+            disabled={nothingHidden}
+            backgroundColor={buttonColor}
+            size={buttonSize}
+            fonts={fonts}
+          >
             Show all
           </MyButton>
         </View>
@@ -82,6 +119,8 @@ export default function MyColumnPicker(props: Props) {
             isShown={!hiddenKeys.includes(column.key)}
             onChange={isShown => changeColumn(column.key, isShown)}
             highlightColor={highlightColor}
+            activeColor={activeColor}
+            fontSize={fontSize}
             fonts={fonts}
           />
         ))}
@@ -125,6 +164,8 @@ function getButtonText(columns: ColumnPickerItem[], hiddenKeys: string[]): strin
 //           isShown        — whether the switch is on
 //           onChange       — called with the switch's new value
 //           highlightColor — behind the row when the column's filter is set
+//           activeColor    — the switch when on
+//           fontSize       — the name
 //           fonts          — the font names
 //----------------------------------------------------------------------------------
 function ColumnRow(props: {
@@ -132,9 +173,11 @@ function ColumnRow(props: {
   isShown: boolean
   onChange: (isShown: boolean) => void
   highlightColor: string
+  activeColor: string
+  fontSize: number
   fonts: AppFonts
 }) {
-  const { column, isShown, onChange, highlightColor, fonts } = props
+  const { column, isShown, onChange, highlightColor, activeColor, fontSize, fonts } = props
   const { label, isFiltering = false } = column
 
   const shownLabel = isFiltering ? `${label} · filter on` : label
@@ -142,7 +185,14 @@ function ColumnRow(props: {
 
   return (
     <View style={rowStyle}>
-      <MyToggle value={isShown} onChange={onChange} label={shownLabel} fonts={fonts} />
+      <MyToggle
+        value={isShown}
+        onChange={onChange}
+        label={shownLabel}
+        activeColor={activeColor}
+        fontSize={fontSize}
+        fonts={fonts}
+      />
     </View>
   )
 }

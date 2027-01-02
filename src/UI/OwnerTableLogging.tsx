@@ -5,6 +5,10 @@
 //    empties the log. Shown as a tab of OwnerPage.
 //
 //    Parameters:
+//      popupBackgroundColor — the popup with the full entry
+//      selectedRowColor     — the row whose popup is open
+//      truncateButtonColor  — the Truncate Logging button
+//              These three default to the OwnerTableLogging_ constant of the same name
 //      fonts — the font names; defaults to App_dftFonts
 //
 //  2) NOTES
@@ -15,6 +19,7 @@
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's OwnerTableLogging; a list instead of a table, no DbKey
 //    2026-12-31 — the filters start closed; their heading shows how many are in use
+//    2027-01-02 — optional popupBackgroundColor, selectedRowColor and truncateButtonColor
 //==============================================================================================
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -49,6 +54,9 @@ import { action_truncateLogging } from './OwnerTableLogging_actions'
 type SqlView = 'raw' | 'readable' | 'params'
 
 type Props = {
+  popupBackgroundColor?: string
+  selectedRowColor?: string
+  truncateButtonColor?: string
   fonts?: AppFonts
 }
 
@@ -61,7 +69,14 @@ const SQL_VIEWS: { sqlViewOption: SqlView; label: string; column: string }[] = [
   { sqlViewOption: 'params', label: 'Params', column: 'lg_sql_params' }
 ]
 
-export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
+export default function OwnerTableLogging(props: Props) {
+  const {
+    popupBackgroundColor = OwnerTableLogging_popupBackgroundColor,
+    selectedRowColor = OwnerTableLogging_selectedRowColor,
+    truncateButtonColor = OwnerTableLogging_truncateButtonColor,
+    fonts = App_dftFonts
+  } = props
+
   const [filter_msg, setFilter_msg] = useState('')
   const [filter_caller, setFilter_caller] = useState('')
   const [filter_functionname, setFilter_functionname] = useState('')
@@ -123,9 +138,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
       .join('  '),
     detail: truncateDisplay(row.lg_msg),
     backgroundColor:
-      row.lg_lgid === popup?.lg_lgid
-        ? OwnerTableLogging_selectedRowColor
-        : MyListRow_dftBackgroundColor
+      row.lg_lgid === popup?.lg_lgid ? selectedRowColor : MyListRow_dftBackgroundColor
   }))
   const sqlViewTabs = SQL_VIEWS.map(({ sqlViewOption, label }) => ({
     sqlViewOption,
@@ -136,11 +149,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
   return (
     <View style={styles.page}>
       <View style={styles.actions}>
-        <MyButton
-          onPress={askTruncate}
-          backgroundColor={OwnerTableLogging_truncateButtonColor}
-          fonts={fonts}
-        >
+        <MyButton onPress={askTruncate} backgroundColor={truncateButtonColor} fonts={fonts}>
           Truncate Logging
         </MyButton>
       </View>
@@ -273,7 +282,7 @@ export default function OwnerTableLogging({ fonts = App_dftFonts }: Props) {
       <MyPopup
         isOpen={popupOpen}
         onClose={() => setPopup(null)}
-        backgroundColor={OwnerTableLogging_popupBackgroundColor}
+        backgroundColor={popupBackgroundColor}
       >
         {popup && <LoggingDetail row={popup} fonts={fonts} />}
       </MyPopup>

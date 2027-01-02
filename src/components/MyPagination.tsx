@@ -6,32 +6,43 @@
 //      totalPages          — total page count
 //      statecurrentPage    — the current page, from 1
 //      setStateCurrentPage — called with the page chosen
+//      activeColor         — the current page; MyPaginationFooter gives this and the next two
+//      cellSize            — width and height of a page number or arrow
+//      cellFontSize        — its text
 //      fonts               — the font names; defaults to App_dftFonts
 //
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's MyPagination
+//    2027-01-02 — the current page's colour and the cell sizes come from MyPaginationFooter
 //==============================================================================================
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import {
-  App_dftFonts,
-  MyPagination_activeColor,
-  MyPagination_cellSize,
-  type AppFonts
-} from '../constants'
+import { App_dftFonts, type AppFonts } from '../constants'
 
 type Props = {
   totalPages: number
   statecurrentPage: number
   setStateCurrentPage: (value: number) => void
+  activeColor: string
+  cellSize: number
+  cellFontSize: number
   fonts?: AppFonts
 }
 
 const ELLIPSIS = '...'
 
 export default function MyPagination(props: Props) {
-  const { totalPages, statecurrentPage, setStateCurrentPage, fonts = App_dftFonts } = props
+  const {
+    totalPages,
+    statecurrentPage,
+    setStateCurrentPage,
+    activeColor,
+    cellSize,
+    cellFontSize,
+    fonts = App_dftFonts
+  } = props
+  const cellLook = { activeColor, cellSize, cellFontSize, fonts }
 
   const atFirstPage = statecurrentPage <= 1
   const atLastPage = statecurrentPage >= totalPages
@@ -50,7 +61,7 @@ export default function MyPagination(props: Props) {
         accessibilityLabel='Previous page'
         isDisabled={atFirstPage}
         onPress={() => setStateCurrentPage(statecurrentPage - 1)}
-        fonts={fonts}
+        {...cellLook}
       />
       {pageItems.map(({ key, label, isActive, isDisabled, page }) => (
         <PaginationCell
@@ -60,7 +71,7 @@ export default function MyPagination(props: Props) {
           isActive={isActive}
           isDisabled={isDisabled}
           onPress={() => setStateCurrentPage(page)}
-          fonts={fonts}
+          {...cellLook}
         />
       ))}
       <PaginationCell
@@ -68,7 +79,7 @@ export default function MyPagination(props: Props) {
         accessibilityLabel='Next page'
         isDisabled={atLastPage}
         onPress={() => setStateCurrentPage(statecurrentPage + 1)}
-        fonts={fonts}
+        {...cellLook}
       />
     </View>
   )
@@ -104,7 +115,7 @@ function generatePagination(currentPage: number, totalPages: number): (number | 
 //    isActive                  — whether this is the current page; defaults to false
 //    isDisabled                — greys it and ignores taps
 //    onPress                   — tap on the cell
-//    fonts                     — the font names
+//    activeColor, cellSize, cellFontSize, fonts — as MyPagination
 //----------------------------------------------------------------------------------
 function PaginationCell(props: {
   label: string
@@ -112,13 +123,21 @@ function PaginationCell(props: {
   isActive?: boolean
   isDisabled: boolean
   onPress: () => void
+  activeColor: string
+  cellSize: number
+  cellFontSize: number
   fonts: AppFonts
 }) {
-  const { label, accessibilityLabel, isActive = false, isDisabled, onPress, fonts } = props
-  const cellStyle = [styles.cell, isActive && styles.cellActive]
+  const { label, accessibilityLabel, isActive = false, isDisabled, onPress } = props
+  const { activeColor, cellSize, cellFontSize, fonts } = props
+  const cellStyle = [
+    styles.cell,
+    { width: cellSize, height: cellSize },
+    isActive && { backgroundColor: activeColor }
+  ]
   const textStyle = [
     styles.text,
-    { fontFamily: fonts.regular },
+    { fontFamily: fonts.regular, fontSize: cellFontSize },
     isActive && styles.textActive,
     isDisabled && styles.textDisabled
   ]
@@ -141,14 +160,11 @@ function PaginationCell(props: {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'center' },
   cell: {
-    width: MyPagination_cellSize,
-    height: MyPagination_cellSize,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4
   },
-  cellActive: { backgroundColor: MyPagination_activeColor },
-  text: { fontSize: 13, color: '#000000' },
+  text: { color: '#000000' },
   textActive: { color: '#ffffff' },
   textDisabled: { color: '#9ca3af' }
 })

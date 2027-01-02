@@ -37,6 +37,13 @@ npx expo install expo-file-system
 
 ## Imports
 
+Only the exports marked "default" are imported without braces. All the others, types included, need them:
+
+```tsx
+import MyPopup from 'rs7-shared-native/MyPopup'
+import { MyButton } from 'rs7-shared-native/MyButton'
+```
+
 | Import | Export |
 |---|---|
 | `rs7-shared-native/MyAppBar` | default `MyAppBar` |
@@ -58,19 +65,25 @@ npx expo install expo-file-system
 | `rs7-shared-native/MyScreenScroll` | default `MyScreenScroll` |
 | `rs7-shared-native/MyUpdateBanner` | default `MyUpdateBanner` |
 | `rs7-shared-native/appVersion` | `appVersion`, `latestReleaseVersion`, `isNewerVersion` |
-| `rs7-shared-native/constants` | every constant below, types `AppFonts`, `MyButtonSize` |
-| `rs7-shared-native/db_start` | `db_start` (needs `expo-sqlite`) |
+| `rs7-shared-native/constants` | every constant named below, types `AppFonts`, `MyButtonSize` |
+| `rs7-shared-native/db_start` | `db_start` (needs `expo-sqlite`), type `db_start_Props` |
 | `rs7-shared-native/db_attach`, `/db_detach`, `/db_isAttached` | the function of that name |
 | `rs7-shared-native/table_fetch`, `/table_fetch_join`, `/table_write`, `/table_update`, `/table_upsert`, `/table_delete`, `/table_count`, `/table_check`, `/table_query` | the function of that name |
 | `rs7-shared-native/fetchFiltered`, `/fetchTotalRows` | the function of that name |
-| `rs7-shared-native/file_download` | `file_download` (needs `expo-file-system`) |
+| `rs7-shared-native/file_download` | `file_download` (needs `expo-file-system`), type `file_download_Props` |
 | `rs7-shared-native/write_logging` | `write_logging` |
 | `rs7-shared-native/structures` | types `TableResult`, `Filter`, `JoinParams`, `ColumnValuePair`, `WriteColumnValuePair`, `Comparison_operator`, `TableColumnValuePairs`, `SchemaStep`, `WriteLoggingProps`, `table_Logging` |
+
+These also export the type of their parameters, as `<function>_Props`: `db_attach`, `db_detach`,
+`table_fetch`, `table_fetch_join`, `table_query`, `fetchFiltered` and `fetchTotalRows`.
 
 ## Constants and overrides
 
 The defaults live in this package. To override one, put a constant in the app's own
 `src/constants.ts` and pass it in as the prop. Don't redefine a default the app doesn't change.
+
+The main colours are in the first table. Every other size, colour and space a component lets the app change
+is under [Look props](#look-props).
 
 ```tsx
 <MyAppBar title={APP_NAME} showBack={showBack} isTestBuild={TEST_BUILD} backgroundColor={APP_BAR_COLOR} />
@@ -82,12 +95,8 @@ The defaults live in this package. To override one, put a constant in the app's 
 | `App_dftFonts` | Source Sans 3 names (below) | `fonts` on each component with text |
 | `MyAppBar_dftBackgroundColor` | `#1F4D3A` | MyAppBar `backgroundColor` |
 | `MyAppBar_testDftBackgroundColor` | `#8B1E1E` | MyAppBar `testBackgroundColor` |
-| `MyAppBar_dftHeight` | 44 | no prop |
-| `MyAppBar_maxTextScale` | 1.4 | no prop |
 | `MyBlueBox_dftBackgroundColor` | `#BFDBFE` | MyBlueBox `backgroundColor` |
 | `MyBlueBox_dftAccentColor` | `#1d4ed8` | MyBlueBox `accentColor` |
-| `MyBlueBox_titleLineHeight` | 28 | no prop |
-| `MyBlueBox_buttonHeight` | 22 | no prop |
 | `MyListBox_dftBorderColor` | `#1F4D3A` | MyListBox `borderColor` |
 | `MyListBox_dftBackgroundColor` | `#E3EDE6` | MyListBox `backgroundColor` |
 | `MyListBox_headingDftColor` | `#166534` | MyListBox `headingColor` |
@@ -95,7 +104,7 @@ The defaults live in this package. To override one, put a constant in the app's 
 | `MyButton_dftBackgroundColor` | `#3b82f6` | MyButton `backgroundColor` |
 | `MyButton_dftSize` | padding 0 / 14, font 14, `minHeight` 36 | MyButton `size` |
 | `MyColumnPicker_highlightDftColor` | `#BFDBFE` | MyColumnPicker `highlightColor` |
-| `MyInput_dftBorderColor` | `#3b82f6` | MyInput, MyTextarea `borderColor` |
+| `MyInput_dftBorderColor` | `#3b82f6` | MyInput, MyInputNumeric, MyTextarea `borderColor` |
 | `MyTextarea_dftRows` | 3 | MyTextarea `rows` |
 | `MySelect_dftBorderColor` | `#3b82f6` | MySelect, MySelectMulti `borderColor` |
 | `MyToggle_dftActiveColor` | `#2563eb` | MyToggle `activeColor` |
@@ -104,11 +113,52 @@ The defaults live in this package. To override one, put a constant in the app's 
 | `MyPaginationFooter_dftBackgroundColor` | `#fef9c3` | MyPaginationFooter `backgroundColor` |
 | `MyPopup_dftBackgroundColor` | `#ffffff` | MyPopup `backgroundColor` |
 | `MyTab_dftActiveColor` | `#2563eb` | MyTab `activeColor` |
-| `MyScreenScroll_padding` | 16 | no prop |
 | `MyScreenScroll_dftGap` | 10 | MyScreenScroll `gap` |
 | `MyUpdateBanner_dftBackgroundColor` | `#1d4ed8` | MyUpdateBanner `backgroundColor` |
 
-The other `My…` and `OwnerTableLogging_…` constants have no prop.
+### Look props
+
+All optional. **The default of each is the constant `<Component>_<propName>`**, e.g. `MyPopup_overlayColor`.
+Sizes are numbers. Left out, the component looks as it always has.
+
+| Component | Prop and default |
+|---|---|
+| MyAppBar | `height` 44, `titleFontSize` 18, `textColor` white (title and arrow) |
+| MyBlueBox | `textColor` black, `titleFontSize` 20, `titleLineHeight` 28, `fontSize` 14 (label and detail), `buttonTextColor` white, `paddingVertical` 10, `paddingHorizontal` 14 |
+| MyListBox | `headingFontSize` 16, `gap` 10 (between rows), `padding` 12, `borderRadius` 8, `borderWidth` 2 |
+| MyListRow | `titleFontSize` 14, `detailFontSize` 14, `textColor` black, `resultFontSize` 13, `resultBackgroundColor` white, `paddingVertical` 12, `paddingHorizontal` 14 |
+| MyButton | `textColor` white, `borderRadius` 6; its sizes are in `size` |
+| MyInput, MyInputNumeric | `height` 36, `fontSize` 14, `textColor` black, `backgroundColor` white, `paddingHorizontal` 8. MyInputNumeric uses the `MyInput_` constants |
+| MyInputNumeric | `errorBorderColor` `#ef4444` |
+| MyTextarea | `rowHeight` 20, and `fontSize`, `textColor`, `backgroundColor`, `paddingHorizontal` as MyInput |
+| MySelect, MySelectMulti | `height` 36, `fontSize` 14 and `textColor` black (box and choices), `backgroundColor` white (box), `labelFontSize` 14, `labelColor` black, `popupBackgroundColor` white |
+| MySelectMulti | `allRowBorderColor` `#d1d5db`, the line under the "All" row |
+| MyToggle | `inactiveColor` `#d1d5db`, `thumbColor` white, `fontSize` 14, `textColor` black, `gap` 12 |
+| MyColumnPicker | `buttonColor` and `buttonSize` as MyButton, `popupBackgroundColor` white, `activeColor` `#2563eb`, `fontSize` 14 |
+| MyLoadingMessage | `spinnerSize` `'large'` (or `'small'`; a number works on Android only), `fontSize` 14, `textColor` black, `gap` 10, `padding` 12 |
+| MyHelp | `color` `#2563eb` (button and title), `size` 24 and `buttonFontSize` 13 (button), `titleFontSize` 16, `fontSize` 14, `textColor` black, `gap` 10 |
+| MyTab | `inactiveTextColor` `#4b5563`, `minHeight` 36, `fontSize` 14, `paddingHorizontal` 10. For `'pill'` only: `pillActiveTextColor` white, `pillBackgroundColor` white, `pillBorderColor` `#d1d5db` |
+| MyPopup | `overlayColor` 40% black, `closeButtonColor` `#6b7280`, `maxHeight` `'85%'`, `maxWidth` `'100%'`, `borderRadius` 8, `contentPadding` 16 |
+| MyConfirmDialog | `backgroundColor` and `maxWidth` as MyPopup, `warningColor` `#dc2626`, `yesButtonColor` `#ef4444`, `noButtonColor` and `buttonSize` as MyButton, `titleFontSize` 18, `fontSize` 14, `textColor` black, `gap` 8, `buttonsGap` 24, `buttonsMarginTop` 8 |
+| MyPaginationFooter | `padding` 8, `gap` 8, `borderRadius` 8, `totalRowsFontSize` 13, `totalRowsColor` `#374151`, `activeColor` `#2563eb`, `cellSize` 32, `cellFontSize` 13 |
+| MyScreenScroll | `padding` 16 |
+| MyUpdateBanner | `textColor` white, `fontSize` 15, `paddingVertical` 12, `paddingHorizontal` 14 |
+| OwnerPage | `activeColor` `#2563eb`, `tabBarBorderColor` `#e5e7eb` |
+| OwnerTableLogging | `popupBackgroundColor` `#fce7f3`, `selectedRowColor` `#dbeafe`, `truncateButtonColor` `#ef4444` |
+
+- `height` and `minHeight` are minimums: large text makes the control taller. MyAppBar's is exact; keep it
+  at 44 or more, as it is also the size of the back arrow's tap area.
+- Change MyBlueBox's `titleLineHeight` with its `titleFontSize`, and MyTextarea's `rowHeight` with its
+  `fontSize`, or the letters are cut off or far apart.
+- MyPaginationFooter's `cellSize`: over 32, the page numbers no longer fit across a small phone.
+
+These constants have no prop:
+
+- Sizes: `MyAppBar_maxTextScale` (how far the title grows with the phone's text size), `MyBlueBox_buttonHeight`,
+  `MyPopup_closeButtonSize`, `MySelect_rowMinHeight`, `MyHelp_tapSize`
+- The log page: `OwnerTableLogging_filterDebounceMs`, `_msgTruncateLen`, `_rowsOptions`, `_rowsPerPage`
+- The source of other defaults: `MyAppBar_dftHeight`, `MyButton_minHeight`, `MyPagination_activeColor`,
+  `MyPagination_cellSize`
 
 ### Fonts
 
@@ -120,7 +170,8 @@ load `SourceSans3_400Regular`, `SourceSans3_700Bold` and `SourceSans3_700Bold_It
 
 ## Components
 
-Props marked * are required.
+Props marked * are required. Each component also takes its [look props](#look-props), which are not repeated
+here.
 
 ### MyAppBar
 The app's top bar, set as the navigator's `header`. The back arrow uses Expo Router.
@@ -175,14 +226,16 @@ One row in a MyListBox, tappable when given `onPress`.
     again when saving**
 - MyTextarea, for several lines: `value`* string, `onChangeText`*, `rows` (starting height). It grows
   with the text
-- All: `disabled`, and every other `TextInput` prop except `style`; `borderColor`, `fonts`
+- All: `disabled`, `borderColor`, `fonts`, and the other `TextInput` props except `style`. MyInputNumeric
+  sets `keyboardType` itself and ignores yours; MyTextarea doesn't take `multiline` or `numberOfLines`
 - **On a page with inputs, pass `keyboardShouldPersistTaps='handled'`** to its MyScreenScroll or MyPopup.
   Otherwise the first tap on a button only closes the keyboard
 
 ### MySelect
 A dropdown for one choice. The choices open in a popup.
 
-- `options`*: strings, or `{ value, label }`; `value`* string; `onChange`* gives the value chosen
+- `options`*: strings, or `{ value, label }`; `value`* string; `onChange`* gives the value chosen. A `value`
+  that is not in `options` shows an empty box
 - `label`: text above the box
 - `includeBlank`: adds a blank choice, value `''`
 - `searchEnabled`: a search box above the choices, for long lists
@@ -278,6 +331,8 @@ A small "?" button that opens an explanation in a popup.
 - `title`: heading in the popup
 - `text`: plain text, or `items`: `HelpItem[]`, `{ heading, body }`. `text` is used if both are given
 - `label`: the button's text, '?' unless changed
+- **Give the row it is in some height**, 44 if possible. The button takes taps from a larger area than it
+  shows, but on Android that area stops at the edge of the view it is in
 - `backgroundColor`, `fonts`
 
 ### MyTab
@@ -310,6 +365,10 @@ Rows per page, row count and page numbers, for a list read with `fetchFiltered`.
 - `totalPages`*, `statecurrentPage`* (from 1), `setStateCurrentPage`*
 - `rowsPerPage`*, `setRowsPerPage`*, `rowsOptions`*, `totalRows`*
 - `backgroundColor`, `fonts`
+- `totalRows` comes from `fetchTotalRows`. Work out `totalPages` from it:
+  `Math.max(1, Math.ceil(totalRows / rowsPerPage))`
+- **Go back to page 1 when the rows per page change**, in the function passed as `setRowsPerPage`. Otherwise
+  the current page may no longer exist, and the list is empty
 
 ### MyScreenScroll
 The scrolling page a screen is built on. Keeps the last item clear of the phone's navigation bar.
@@ -362,7 +421,7 @@ function openOwner(): void {
 - If the app has its own `fonts`, pass them to both components.
 - The log's filters start closed: tap **Filters** to open them. The heading shows how many are in use.
 - **Truncate Logging** empties `xlg_logging` after a confirmation. The user approved this for that
-  table only.
+  table only. In the test build one row is left: the entry for the delete itself.
 - Many entries just say `DB_SQL`, the trace of one query, in the test build only. Tap one for its SQL.
 
 ## appVersion
@@ -433,20 +492,29 @@ and never throws. `?` marks optional parameters; all take an object except `tabl
 | `table_fetch_join` | as `table_fetch`, and `joins?` | the rows |
 | `fetchFiltered` | `caller, table, joins?, filters?, orderBy?, limit?, offset?` | one page of rows |
 | `fetchTotalRows` | `caller, table, joins?, filters?` | the number of rows on all pages |
-| `table_write` | `caller, table, columnValuePairs, conflictColumn?` | the inserted row; `[]` if it already existed |
+| `table_write` | `caller, table, columnValuePairs, conflictColumn?` | the inserted row; with `conflictColumn`, `[]` if it already existed |
 | `table_update` | `caller, table, columnValuePairs, whereColumnValuePairs` (equality only) | the updated rows |
-| `table_upsert` | `caller, table, columnValuePairs, conflictColumns, updateColumns?` | the inserted or updated row |
+| `table_upsert` | `caller, table, columnValuePairs, conflictColumns, updateColumns?` | the inserted or updated row; `[]` if it already existed and there was nothing to update |
 | `table_delete` | `table, whereColumnValuePairs?, returning?, caller?` | the deleted rows if `returning`, else `[]` |
 | `table_count` | `table, whereColumnValuePairs?, caller?` | the number of rows |
 | `table_check` | `(tableColumnValuePairs, caller?, level?, severity?)` | `{ found, message }` |
 | `table_query` | `caller, query, params?, table?, isupdate?` | the rows |
 
 - `conflictColumn` and `conflictColumns` need a UNIQUE index or primary key on those columns.
+- `table_write` without `conflictColumn` returns `ok: false` when the row breaks a UNIQUE index or primary key.
+- `table_update`, and each check given to `table_check`, need at least one condition: without one they
+  return `ok: false`.
 - `table_delete` with no conditions deletes every row. An empty `NOT IN` list is refused.
 - `fetchFiltered` and `fetchTotalRows` are for paged lists: give both the same `joins` and
   `filters`. Their `LIKE`
   finds the value anywhere in the column; `table_fetch`'s needs its own `%`. Unlike rs7-shared they
   take no `distinctColumns`.
+- A condition is `{ column, operator, value }`, both in `whereColumnValuePairs` and in `filters`:
+  - `operator`: `=`, `<>`, `>`, `>=`, `<`, `<=`, `LIKE`, `NOT LIKE`, `IN`, `NOT IN`, `IS NULL`, `IS NOT NULL` or
+    `ARRAY_OVERLAP`. In `whereColumnValuePairs` it may be left out, which means `=`; in `filters` it is required
+  - `value`: always required. `IN`, `NOT IN` and `ARRAY_OVERLAP` take a list. `IS NULL` and `IS NOT NULL` ignore
+    it: give `''`
+  - `table_update` takes `{ column, value }` only
 - `joins` is a list of LEFT JOINs, `{ table, on }`, e.g.
   `[{ table: 'tpl_players', on: 'pl_plid = gm_plid' }]`.
 - Use `table_query` only when no other function fits. Placeholders are `$1`, `$2`…, one statement
@@ -454,13 +522,15 @@ and never throws. `?` marks optional parameters; all take an object except `tabl
 
 Options, as in rs7-shared:
 
-| Option | What it does here |
-|---|---|
-| `noLog` | leaves out the "DB_SQL" trace entry (not on `table_check`) |
-| `severity` | severity of the entries for a successful call; default `'I'`, so test build only |
-| `level` | only recorded in the log |
-| `isupdate` | only recorded in the log |
-| `skipCache` | nothing: there is no cache |
+| Option | Functions | What it does here |
+|---|---|---|
+| `noLog` | all but `table_check` | leaves out the "DB_SQL" trace entry |
+| `severity` | all | severity of the entries for a successful call; default `'I'`, so test build only |
+| `level` | all | only recorded in the log; default 1 |
+| `isupdate` | `table_query` only | only recorded in the log |
+| `skipCache` | all but `table_count` and `table_check` | nothing: there is no cache |
+
+Passing an option to a function that doesn't take it fails the app's type-check.
 
 ### Attaching another SQLite file: db_attach, db_detach
 
@@ -493,7 +563,8 @@ The first two return a `TableResult<null>` and never throw.
 
 ### Where results differ from Postgres
 
-- True/false comes back as 1/0. Both `true` and `1` work as a value.
+- True/false comes back as 1/0. Both `true` and `1` work as a value, except in the `filters`
+  of `fetchFiltered` and `fetchTotalRows`, which take text, numbers and lists only: use `1` or `0` there.
 - There is no date type: save dates as ISO text (`new Date().toISOString()`), which sorts correctly.
 - An array is saved as JSON text and comes back as text: read it with `JSON.parse`. `ARRAY_OVERLAP`
   works on such a column, and numbers don't match text (`5` is not `'5'`).
@@ -544,7 +615,8 @@ write_logging({ lg_caller: 'gameStore', lg_functionname: 'saveGame', lg_msg: 'Ga
 ```
 
 Same parameters as rs7-shared, and it never throws. The table functions log their own calls and
-failures.
+failures. Without `lg_severity` the entry is an error, `'E'`. It returns a promise: true if a row was
+written, false if the entry was skipped, printed instead, or failed.
 
 - **With the database started:** a row in `xlg_logging`. `'E'`, `'W'` and `'D'` (debugging the real
   app) are always written, `'I'` only in the test build. The log is emptied when the app version

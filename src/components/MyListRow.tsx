@@ -12,17 +12,34 @@
 //      onPress         — optional tap on the row; without it the row is not tappable, and looks
 //                        the same
 //      backgroundColor — the row's colour; defaults to MyListRow_dftBackgroundColor
+//      titleFontSize, detailFontSize, resultFontSize — the name, the line below and the badge
+//      textColor       — the name and the line below
+//      resultBackgroundColor — the badge
+//      paddingVertical, paddingHorizontal — space inside the row
+//                        These seven default to the MyListRow_ constant of the same name
 //      fonts           — the font names; defaults to App_dftFonts
 //
 //  3) CHANGE HISTORY
 //    2026-12-29 — new, from the native apps' own copies; the colour and fonts are props
 //    2026-12-30 — onPress is optional; a row without it is not tappable
 //    2026-12-30 — renamed from ListRow: shared components start with My
+//    2027-01-02 — optional props for its text sizes, text colour, badge and padding
 //==============================================================================================
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { App_dftFonts, MyListRow_dftBackgroundColor, type AppFonts } from '../constants'
+import {
+  App_dftFonts,
+  MyListRow_detailFontSize,
+  MyListRow_dftBackgroundColor,
+  MyListRow_paddingHorizontal,
+  MyListRow_paddingVertical,
+  MyListRow_resultBackgroundColor,
+  MyListRow_resultFontSize,
+  MyListRow_textColor,
+  MyListRow_titleFontSize,
+  type AppFonts
+} from '../constants'
 
 export type MyListRowResult = {
   text: string
@@ -35,6 +52,13 @@ type Props = {
   result?: MyListRowResult
   onPress?: () => void
   backgroundColor?: string
+  titleFontSize?: number
+  detailFontSize?: number
+  textColor?: string
+  resultFontSize?: number
+  resultBackgroundColor?: string
+  paddingVertical?: number
+  paddingHorizontal?: number
   fonts?: AppFonts
 }
 
@@ -45,6 +69,13 @@ export default function MyListRow(props: Props) {
     result,
     onPress,
     backgroundColor = MyListRow_dftBackgroundColor,
+    titleFontSize = MyListRow_titleFontSize,
+    detailFontSize = MyListRow_detailFontSize,
+    textColor = MyListRow_textColor,
+    resultFontSize = MyListRow_resultFontSize,
+    resultBackgroundColor = MyListRow_resultBackgroundColor,
+    paddingVertical = MyListRow_paddingVertical,
+    paddingHorizontal = MyListRow_paddingHorizontal,
     fonts = App_dftFonts
   } = props
 
@@ -56,10 +87,14 @@ export default function MyListRow(props: Props) {
   const resultText = result?.text ?? ''
   const resultColor = result?.color ?? '#000000'
 
-  const rowStyle = [styles.row, { backgroundColor }]
-  const nameStyle = [styles.name, { fontFamily: fonts.boldItalic }]
-  const statusStyle = [styles.status, { fontFamily: fonts.regular }]
-  const resultTextStyle = [styles.resultText, { fontFamily: fonts.bold, color: resultColor }]
+  const rowStyle = [styles.row, { backgroundColor, paddingVertical, paddingHorizontal }]
+  const nameStyle = { fontFamily: fonts.boldItalic, fontSize: titleFontSize, color: textColor }
+  const statusStyle = [
+    styles.status,
+    { fontFamily: fonts.regular, fontSize: detailFontSize, color: textColor }
+  ]
+  const resultBadgeStyle = [styles.resultBadge, { backgroundColor: resultBackgroundColor }]
+  const resultTextStyle = { fontFamily: fonts.bold, fontSize: resultFontSize, color: resultColor }
 
   return (
     <Pressable onPress={onPress} disabled={isDisabled} accessibilityRole={rowRole} style={rowStyle}>
@@ -70,7 +105,7 @@ export default function MyListRow(props: Props) {
         <View style={styles.detailRow}>
           <Text style={statusStyle}>{detail}</Text>
           {showResult && (
-            <View style={styles.resultBadge}>
+            <View style={resultBadgeStyle}>
               <Text style={resultTextStyle}>{resultText}</Text>
             </View>
           )}
@@ -85,19 +120,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
     gap: 12
   },
   textBlock: { flex: 1, gap: 4 },
-  name: { color: '#000000', fontSize: 14 },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   resultBadge: {
-    backgroundColor: '#ffffff',
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 1
   },
-  resultText: { fontSize: 13 },
-  status: { color: '#000000', fontSize: 14, flex: 1 }
+  status: { flex: 1 }
 })

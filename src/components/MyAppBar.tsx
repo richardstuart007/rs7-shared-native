@@ -13,11 +13,16 @@
 //                            MyAppBar_testDftBackgroundColor
 //      onTitleLongPress    — optional; called when the title is pressed and held. Nothing on
 //                            the bar shows it: apps use it to open the owner page
+//      height              — its height, not counting the phone's status strip, and the size of
+//                            the back arrow's tap area: keep it at 44 or more
+//      titleFontSize       — the title's text
+//      textColor           — the title and the back arrow
+//                            These three default to the MyAppBar_ constant of the same name
 //      fonts               — the font names; defaults to App_dftFonts
 //
 //  2) NOTES
 //    The navigator's standard bar cannot be given a height (64 on web, about 56 on Android), so
-//    this bar replaces it at MyAppBar_dftHeight on every device. On a phone the strip behind the
+//    this bar replaces it at the same height on every device. On a phone the strip behind the
 //    clock and battery (the top safe-area inset) is added above in the same colour.
 //    An equal space is kept on each side of the title so it stays centred with the arrow
 //    showing. The title grows with the phone's text size only as far as the bar has room for.
@@ -27,6 +32,7 @@
 //                 are props
 //    2026-12-30 — new optional onTitleLongPress
 //    2026-12-30 — renamed from AppBar: shared components start with My
+//    2027-01-02 — optional height, titleFontSize and textColor
 //==============================================================================================
 
 import { router } from 'expo-router'
@@ -36,9 +42,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   App_dftFonts,
   MyAppBar_dftBackgroundColor,
-  MyAppBar_dftHeight,
+  MyAppBar_height,
   MyAppBar_maxTextScale,
   MyAppBar_testDftBackgroundColor,
+  MyAppBar_textColor,
+  MyAppBar_titleFontSize,
   type AppFonts
 } from '../constants'
 
@@ -49,6 +57,9 @@ type Props = {
   backgroundColor?: string
   testBackgroundColor?: string
   onTitleLongPress?: () => void
+  height?: number
+  titleFontSize?: number
+  textColor?: string
   fonts?: AppFonts
 }
 
@@ -60,18 +71,28 @@ export default function MyAppBar(props: Props) {
     backgroundColor = MyAppBar_dftBackgroundColor,
     testBackgroundColor = MyAppBar_testDftBackgroundColor,
     onTitleLongPress,
+    height = MyAppBar_height,
+    titleFontSize = MyAppBar_titleFontSize,
+    textColor = MyAppBar_textColor,
     fonts = App_dftFonts
   } = props
   const insets = useSafeAreaInsets()
 
   const barColor = isTestBuild ? testBackgroundColor : backgroundColor
   const barStyle = { backgroundColor: barColor, paddingTop: insets.top }
-  const titleStyle = [styles.title, { fontFamily: fonts.bold }]
+  const rowStyle = [styles.row, { height }]
+  const sideStyle = { width: height, height }
+  const arrowStyle = [styles.arrow, { color: textColor }]
+  const titleAreaStyle = [styles.titleArea, { height }]
+  const titleStyle = [
+    styles.title,
+    { fontFamily: fonts.bold, fontSize: titleFontSize, color: textColor }
+  ]
 
   return (
     <View style={barStyle}>
-      <View style={styles.row}>
-        <View style={styles.side}>
+      <View style={rowStyle}>
+        <View style={sideStyle}>
           {showBack && (
             <Pressable
               onPress={goBack}
@@ -79,13 +100,13 @@ export default function MyAppBar(props: Props) {
               accessibilityRole='button'
               accessibilityLabel='Back'
             >
-              <Text style={styles.arrow} allowFontScaling={false}>
+              <Text style={arrowStyle} allowFontScaling={false}>
                 ←
               </Text>
             </Pressable>
           )}
         </View>
-        <Pressable style={styles.titleArea} onLongPress={onTitleLongPress} accessible={false}>
+        <Pressable style={titleAreaStyle} onLongPress={onTitleLongPress} accessible={false}>
           <Text
             style={titleStyle}
             numberOfLines={1}
@@ -95,7 +116,7 @@ export default function MyAppBar(props: Props) {
             {title}
           </Text>
         </Pressable>
-        <View style={styles.side} />
+        <View style={sideStyle} />
       </View>
     </View>
   )
@@ -109,10 +130,9 @@ function goBack(): void {
 }
 
 const styles = StyleSheet.create({
-  row: { height: MyAppBar_dftHeight, flexDirection: 'row', alignItems: 'center' },
-  side: { width: MyAppBar_dftHeight, height: MyAppBar_dftHeight },
+  row: { flexDirection: 'row', alignItems: 'center' },
   back: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  arrow: { color: '#ffffff', fontSize: 24, lineHeight: 28 },
-  titleArea: { flex: 1, height: MyAppBar_dftHeight, justifyContent: 'center' },
-  title: { fontSize: 18, color: '#ffffff', textAlign: 'center' }
+  arrow: { fontSize: 24, lineHeight: 28 },
+  titleArea: { flex: 1, justifyContent: 'center' },
+  title: { textAlign: 'center' }
 })

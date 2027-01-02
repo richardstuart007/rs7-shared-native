@@ -8,6 +8,12 @@
 //      items           — several headings, each with its text
 //      label           — the button's text; defaults to '?'
 //      backgroundColor — the popup's colour; defaults to MyHelp_dftBackgroundColor
+//      color           — the button and the popup's title
+//      size            — the button's width and height
+//      buttonFontSize, titleFontSize, fontSize — the button's text, the title and the other text
+//      textColor       — the other text
+//      gap             — space between the popup's paragraphs
+//                        These all default to the MyHelp_ constant of the same name
 //      fonts           — the font names; defaults to App_dftFonts
 //
 //  2) NOTES
@@ -19,6 +25,7 @@
 //
 //  3) CHANGE HISTORY
 //    2026-12-31 — new, from rs7-shared's MyHelp, without showCloseButton and closeOnOutsideClick
+//    2027-01-02 — optional props for the button's size and colour, and the text
 //==============================================================================================
 
 import { useState } from 'react'
@@ -26,10 +33,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import {
   App_dftFonts,
+  MyHelp_buttonFontSize,
   MyHelp_color,
   MyHelp_dftBackgroundColor,
+  MyHelp_fontSize,
+  MyHelp_gap,
   MyHelp_size,
   MyHelp_tapSize,
+  MyHelp_textColor,
+  MyHelp_titleFontSize,
   type AppFonts
 } from '../constants'
 import MyPopup from './MyPopup'
@@ -42,10 +54,15 @@ type Props = {
   items?: HelpItem[]
   label?: string
   backgroundColor?: string
+  color?: string
+  size?: number
+  buttonFontSize?: number
+  titleFontSize?: number
+  fontSize?: number
+  textColor?: string
+  gap?: number
   fonts?: AppFonts
 }
-
-const HIT_SLOP = (MyHelp_tapSize - MyHelp_size) / 2
 
 export function MyHelp(props: Props) {
   const {
@@ -54,6 +71,13 @@ export function MyHelp(props: Props) {
     items = [],
     label = '?',
     backgroundColor = MyHelp_dftBackgroundColor,
+    color = MyHelp_color,
+    size = MyHelp_size,
+    buttonFontSize = MyHelp_buttonFontSize,
+    titleFontSize = MyHelp_titleFontSize,
+    fontSize = MyHelp_fontSize,
+    textColor = MyHelp_textColor,
+    gap = MyHelp_gap,
     fonts = App_dftFonts
   } = props
   const [isOpen, setIsOpen] = useState(false)
@@ -63,19 +87,28 @@ export function MyHelp(props: Props) {
   const shownItems = showText ? [] : items
   const accessibilityLabel = ['Help', title].filter(Boolean).join(', ')
 
-  const buttonTextStyle = [styles.buttonText, { fontFamily: fonts.bold }]
-  const titleStyle = [styles.title, { fontFamily: fonts.bold }]
-  const headingStyle = [styles.body, { fontFamily: fonts.bold }]
-  const bodyStyle = [styles.body, { fontFamily: fonts.regular }]
+  //
+  //  A button as large as the tap area needs nothing added around it
+  //
+  const hitSlop = Math.max(0, (MyHelp_tapSize - size) / 2)
+  const buttonStyle = [
+    styles.button,
+    { minWidth: size, minHeight: size, borderRadius: size / 2, borderColor: color }
+  ]
+  const buttonTextStyle = { fontFamily: fonts.bold, fontSize: buttonFontSize, color }
+  const contentStyle = { gap }
+  const titleStyle = { fontFamily: fonts.bold, fontSize: titleFontSize, color }
+  const headingStyle = { fontFamily: fonts.bold, fontSize, color: textColor }
+  const bodyStyle = { fontFamily: fonts.regular, fontSize, color: textColor }
 
   return (
     <>
       <Pressable
         onPress={() => setIsOpen(true)}
-        hitSlop={HIT_SLOP}
+        hitSlop={hitSlop}
         accessibilityRole='button'
         accessibilityLabel={accessibilityLabel}
-        style={styles.button}
+        style={buttonStyle}
       >
         <Text style={buttonTextStyle}>{label}</Text>
       </Pressable>
@@ -85,7 +118,7 @@ export function MyHelp(props: Props) {
         backgroundColor={backgroundColor}
         closeOnBackdropClick
       >
-        <View style={styles.content}>
+        <View style={contentStyle}>
           {showTitle && <Text style={titleStyle}>{title}</Text>}
           {showText && <Text style={bodyStyle}>{text}</Text>}
           {shownItems.map(({ heading, body }) => (
@@ -103,17 +136,9 @@ export function MyHelp(props: Props) {
 const styles = StyleSheet.create({
   button: {
     alignSelf: 'center',
-    minWidth: MyHelp_size,
-    minHeight: MyHelp_size,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: MyHelp_size / 2,
-    borderColor: MyHelp_color,
     paddingHorizontal: 6
-  },
-  buttonText: { fontSize: 13, color: MyHelp_color },
-  content: { gap: 10 },
-  title: { fontSize: 16, color: MyHelp_color },
-  body: { fontSize: 14, color: '#000000' }
+  }
 })

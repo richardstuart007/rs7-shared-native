@@ -1,6 +1,6 @@
 {
   "name": "rs7-shared-native",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Shared package for the rs7 native apps (Expo / React Native)",
   "private": true,
   "exports": {

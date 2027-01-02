@@ -10,6 +10,8 @@
 //      min, max    — optional limits: outside them the outline is red, but the number is still
 //                    passed on
 //      borderColor — the outline; defaults to MyInput's
+//      errorBorderColor — the outline when the number is outside min or max; defaults to
+//                    MyInputNumeric_errorBorderColor
 //      fonts       — the font names; defaults to App_dftFonts
 //      ...rest     — all other MyInput props
 //
@@ -23,6 +25,7 @@
 //  3) CHANGE HISTORY
 //    2026-12-30 — new, from rs7-shared's MyInputNumeric: whole numbers only, no min or max
 //    2026-12-31 — optional decimals, min and max
+//    2027-01-02 — optional errorBorderColor; MyInput's new props work here too
 //==============================================================================================
 
 import { useState, type ComponentProps } from 'react'
@@ -38,10 +41,21 @@ type Props = Omit<MyInputProps, 'value' | 'onChange' | 'onChangeText'> & {
   decimals?: number
   min?: number
   max?: number
+  errorBorderColor?: string
 }
 
 export function MyInputNumeric(props: Props) {
-  const { value, onChange, decimals = 0, min, max, borderColor, onBlur, ...rest } = props
+  const {
+    value,
+    onChange,
+    decimals = 0,
+    min,
+    max,
+    borderColor,
+    errorBorderColor = MyInputNumeric_errorBorderColor,
+    onBlur,
+    ...rest
+  } = props
   const [typedText, setTypedText] = useState<string | null>(null)
 
   const allowsDecimals = decimals > 0
@@ -55,7 +69,7 @@ export function MyInputNumeric(props: Props) {
   const isTooLow = value !== '' && min !== undefined && value < min
   const isTooHigh = value !== '' && max !== undefined && value > max
   const isOutOfRange = isTooLow || isTooHigh
-  const shownBorderColor = isOutOfRange ? MyInputNumeric_errorBorderColor : borderColor
+  const shownBorderColor = isOutOfRange ? errorBorderColor : borderColor
   const keyboardType = allowsDecimals ? 'decimal-pad' : 'number-pad'
 
   return (

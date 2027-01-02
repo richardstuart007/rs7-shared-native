@@ -15,6 +15,10 @@
 //      disabled       — fades it and ignores taps; defaults to false
 //      searchEnabled  — shows a search box above the choices; defaults to false
 //      borderColor    — the outline; defaults to MySelect_dftBorderColor
+//      height, fontSize, textColor, backgroundColor, labelFontSize, labelColor,
+//      popupBackgroundColor — as MySelect
+//      allRowBorderColor — the line under the "All" row
+//                       These eight default to the MySelectMulti_ constant of the same name
 //      fonts          — the font names; defaults to App_dftFonts
 //
 //  2) NOTES
@@ -32,12 +36,27 @@
 //  3) CHANGE HISTORY
 //    2026-12-31 — new, from rs7-shared's MySelectMulti
 //    2027-01-01 — new prop untickFromAll
+//    2027-01-02 — optional props for its height, text, colours and popup
 //==============================================================================================
 
-import type { AppFonts } from '../constants'
-import MySelectBox, { normalizeOption, type MySelectOption } from './MySelectBox'
+import {
+  MySelectMulti_allRowBorderColor,
+  MySelectMulti_backgroundColor,
+  MySelectMulti_fontSize,
+  MySelectMulti_height,
+  MySelectMulti_labelColor,
+  MySelectMulti_labelFontSize,
+  MySelectMulti_popupBackgroundColor,
+  MySelectMulti_textColor,
+  type AppFonts
+} from '../constants'
+import MySelectBox, {
+  normalizeOption,
+  type MySelectOption,
+  type MySelectStyle
+} from './MySelectBox'
 
-type Props = {
+type Props = Partial<MySelectStyle> & {
   label?: string
   options: MySelectOption[]
   selected: string[]
@@ -47,6 +66,7 @@ type Props = {
   disabled?: boolean
   searchEnabled?: boolean
   borderColor?: string
+  allRowBorderColor?: string
   fonts?: AppFonts
 }
 
@@ -57,6 +77,14 @@ export default function MySelectMulti(props: Props) {
     onChange,
     selectAllLabel = 'All',
     untickFromAll = false,
+    height = MySelectMulti_height,
+    fontSize = MySelectMulti_fontSize,
+    textColor = MySelectMulti_textColor,
+    backgroundColor = MySelectMulti_backgroundColor,
+    labelFontSize = MySelectMulti_labelFontSize,
+    labelColor = MySelectMulti_labelColor,
+    popupBackgroundColor = MySelectMulti_popupBackgroundColor,
+    allRowBorderColor = MySelectMulti_allRowBorderColor,
     ...rest
   } = props
 
@@ -69,11 +97,23 @@ export default function MySelectMulti(props: Props) {
   const isAllTicked = allSelected || untickingFromAll
   const partTicked = allSelected ? [] : selected
   const tickedValues = untickingFromAll ? allValues : partTicked
-  const topRow = { label: selectAllLabel, isSelected: isAllTicked, onPress: selectAll }
+  const topRow = {
+    label: selectAllLabel,
+    isSelected: isAllTicked,
+    borderColor: allRowBorderColor,
+    onPress: selectAll
+  }
 
   return (
     <MySelectBox
       {...rest}
+      height={height}
+      fontSize={fontSize}
+      textColor={textColor}
+      backgroundColor={backgroundColor}
+      labelFontSize={labelFontSize}
+      labelColor={labelColor}
+      popupBackgroundColor={popupBackgroundColor}
       displayText={displayText}
       options={normalizedOptions}
       selected={tickedValues}
